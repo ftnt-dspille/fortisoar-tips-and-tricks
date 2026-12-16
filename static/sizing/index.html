@@ -1,0 +1,2534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="pyfsr appliance tune size --html">
+<title>FortiSOAR sizing calculator</title>
+<style>
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --ink: #1b2430;
+  --muted: #5d6877;
+  --line: #d9dee6;
+  --accent: #1d5fd1;
+  --accent-ink: #ffffff;
+  --chip: #eef2f7;
+  --ok: #1f8a4c;
+  --tight: #b7791f;
+  --over: #c53030;
+  --edit: #fff4d6;
+  --c1: #1d5fd1; --c2: #0f9d8a; --c3: #c2571a; --c4: #8a3ffc; --c5: #b8336a; --c6: #6b7280; --c7: #a16207;
+  --mark: #fde68a;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f141b;
+    --panel: #171e27;
+    --ink: #e6ebf2;
+    --muted: #97a3b4;
+    --line: #2a3442;
+    --accent: #5b9cf5;
+    --accent-ink: #0b1220;
+    --chip: #222c39;
+    --ok: #4cc27f;
+    --tight: #e0a64a;
+    --over: #f07070;
+    --edit: #3a3116;
+    --c1: #6ea8fe; --c2: #3ccfb5; --c3: #f59e5b; --c4: #b794f6; --c5: #f07aa8; --c6: #9ca3af; --c7: #e3b341;
+    --mark: #5c4a12;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+.page { max-width: 1280px; margin: 0 auto; padding: 32px 20px 72px; }
+h1 { font-size: 24px; margin: 0; line-height: 1.2; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+h2.section-title { margin-top: 28px; }
+h3 { font-size: 15px; margin: 24px 0 8px; font-weight: 600; color: var(--ink); }
+h3:first-child { margin-top: 0; }
+p { margin: 4px 0 8px; }
+.muted { color: var(--muted); font-size: 13px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+.lede { color: var(--muted); margin: 8px 0 24px; max-width: 60ch; }
+.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.toolbar { display: flex; gap: 6px; }
+.actions-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.notice { width: 100%; margin: 0; color: var(--muted); min-height: 1em; font-size: 13px; }
+.notice.err { color: var(--over); }
+button {
+  font: inherit;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+button.small { padding: 3px 9px; font-size: 12.5px; }
+button.icon { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+button.icon:hover { color: var(--ink); }
+button.icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Cards and sections */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+.card h2 { margin-bottom: 14px; }
+.stack { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+details.section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+details.section > summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+details.section > summary::-webkit-details-marker { display: none; }
+details.section > summary::after { content: "+"; position: absolute; }
+details.section { position: relative; }
+details.section > summary small { font-weight: 400; color: var(--muted); font-size: 13px; }
+details.section[open] > summary { border-bottom: 1px solid var(--line); }
+details.section[open] > summary::after { content: "\2212"; }
+.section-body { padding: 16px 18px 18px; }
+details.section > summary { padding-right: 44px; }
+details.section > summary::after { right: 18px; top: 13px; font-size: 20px; color: var(--muted); font-weight: 400; }
+
+/* Question fields */
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 16px 22px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+.field label.lbl, .field .lbl { font-weight: 600; }
+.field .help { color: var(--muted); font-size: 13px; margin: 0; }
+.ctl { display: grid; grid-template-columns: 1fr 104px; gap: 10px; align-items: center; }
+.ctl input[type=number], .field select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: 13.5px; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* Mode toggle: Production or Lab or demo */
+.mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
+.mode-row .lbl { font-weight: 600; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; }
+.seg-btn { border: 0; border-radius: 999px; padding: 5px 14px; background: transparent; color: var(--ink); }
+.seg-btn[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+
+.tier-note { width: 100%; margin: 0; }
+/* Answer card */
+.beyond { border: 1px solid var(--over); border-radius: 10px; padding: 8px 12px; margin: 0 0 12px; color: var(--ink); }
+.beyond p { margin: 0 0 4px; }
+.beyond ul { margin: 0; padding-left: 18px; color: var(--over); font-size: 13.5px; }
+.lab-note { border-left: 3px solid var(--tight); padding: 6px 10px; margin: 0 0 12px; }
+.lab-facts { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.lab-facts ul { margin: 0 0 6px; padding-left: 16px; }
+.lab-facts li { margin-bottom: 4px; }
+.lab-facts b { color: var(--ink); font-weight: 600; }
+.answer-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eyebrow { margin: 0; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.box-name { font-size: 28px; font-weight: 700; margin: 6px 0 2px; line-height: 1.15; }
+.box-spec { font-size: 16px; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.box-why { color: var(--muted); margin: 0 0 18px; }
+.metrics { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+.metric {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+}
+.metric .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; margin-top: 6px; background: var(--muted); }
+.metric .m-head { font-weight: 600; font-size: 16px; }
+.metric .m-sub { color: var(--muted); font-size: 13px; }
+.metric { background: var(--panel); }
+.metric.st-ok { border-left: 4px solid var(--ok); }
+.metric.st-tight { border-left: 4px solid var(--tight); }
+.metric.st-over { border-left: 4px solid var(--over); }
+.metric.st-ok .dot { background: var(--ok); }
+.metric.st-tight .dot { background: var(--tight); }
+.metric.st-over .dot { background: var(--over); }
+.warn-list { margin: 0 0 4px; padding-left: 20px; color: var(--tight); }
+.warn-list li { margin-bottom: 4px; }
+.warn-more { font-size: 13px; color: var(--muted); margin: 0; }
+.answer-foot { margin-top: 16px; }
+.verdict-over { color: var(--over); }
+.verdict-ok { color: var(--ok); }
+
+/* Size cards */
+.size-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.size-card {
+  text-align: left;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  min-width: 0;
+}
+.size-card .tag {
+  align-self: flex-start;
+  font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px;
+}
+.size-card .name { font-weight: 700; font-size: 16px; }
+.size-card .spec { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.size-card .good { color: var(--muted); font-size: 12.5px; }
+.size-card.rec { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.size-card[aria-pressed=true] { background: var(--chip); border-color: var(--accent); }
+
+/* Full breakdown, compare, assumptions, bench */
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px; margin-bottom: 12px; }
+.stat { border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+.stat .k { color: var(--muted); font-size: 12px; }
+.stat .v { font-weight: 600; font-size: 14px; margin-top: 2px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.rcard { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; min-width: 0; }
+.rcard h3 { margin-top: 0; }
+.bar { position: relative; height: 12px; background: var(--chip); border-radius: 6px; margin: 6px 0 4px; }
+.bar .fill { height: 100%; border-radius: 6px; }
+.bar .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); opacity: .6; }
+.fill.st-ok { background: var(--ok); }
+.fill.st-tight { background: var(--tight); }
+.fill.st-over { background: var(--over); }
+.txt-ok { color: var(--ok); } .txt-tight { color: var(--tight); } .txt-over { color: var(--over); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+ul.warn { margin: 0; padding-left: 18px; color: var(--tight); }
+ul.warn li { margin-bottom: 3px; }
+.badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.b-measured, .b-stock { color: var(--ok); border-color: var(--ok); }
+.b-docs { color: var(--accent); border-color: var(--accent); }
+.b-model { color: var(--tight); border-color: var(--tight); }
+.why {
+  position: relative; display: inline-block; width: 15px; height: 15px; line-height: 14px; text-align: center;
+  border-radius: 50%; border: 1px solid var(--muted); color: var(--muted); font-size: 11px; cursor: help;
+  vertical-align: middle; margin-left: 4px;
+}
+.why::after {
+  content: attr(data-tip); position: absolute; left: 20px; top: -4px; z-index: 5; width: max-content; max-width: 320px;
+  background: var(--ink); color: var(--panel); padding: 6px 8px; border-radius: 6px; font-size: 12px; font-weight: 400;
+  line-height: 1.35; white-space: normal; opacity: 0; pointer-events: none; transition: opacity .12s;
+}
+.why:hover::after, .why:focus::after { opacity: 1; }
+.cmp td:first-child, .cmp th:first-child { width: 26%; }
+.cmp input[type=text] { width: 100%; padding: 3px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--ink); font: inherit; }
+.assump-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 10px; flex-wrap: wrap; }
+.group { margin-bottom: 12px; }
+.group > h3 { margin-top: 6px; }
+.assump-row { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 8px; border-radius: 6px; border: 1px solid transparent; margin-bottom: 6px; }
+.assump-row.edited { background: var(--edit); border-color: #e0c56a; }
+.assump-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.assump-head .name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 600; word-break: break-all; }
+.assump-meta { color: var(--muted); font-size: 12px; }
+.assump-src { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.assump-row .ctl { grid-template-columns: 1fr 110px auto; }
+.readonly { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+figure { margin: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; }
+figcaption { font-weight: 600; margin-bottom: 4px; }
+figure svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 4px; }
+.svgtxt { fill: var(--muted); font-size: 11px; }
+.svggrid { stroke: var(--line); stroke-width: 1; }
+.svgline { fill: none; stroke-width: 2; }
+.svgpt { stroke: var(--panel); stroke-width: 1.5; }
+.svgref { stroke: var(--over); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.docs-cite { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 8px 0; color: var(--muted); }
+.note { color: var(--muted); font-size: 13px; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+
+/* Wide screens: questions left, the answer stays in view on the right while sliders move. */
+.stack-in { margin-top: 0; margin-bottom: 20px; }
+@media (min-width: 1100px) {
+  .layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .col-out { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; border-radius: 14px; }
+  .col-out .card { margin-bottom: 0; }
+}
+
+@media (max-width: 1000px) {
+  .size-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .page { padding: 22px 14px 56px; }
+  .card { padding: 18px 16px; }
+  .fields { grid-template-columns: 1fr; }
+  .size-cards { grid-template-columns: 1fr; }
+  .ctl, .assump-row .ctl { grid-template-columns: 1fr 88px; }
+  .box-name { font-size: 24px; }
+  .toolbar { width: 100%; justify-content: flex-end; }
+}
+
+/* Size cards: equal height, compact; the selected size's detail sits under the row. */
+.size-cards { align-items: stretch; }
+.size-card .note { color: var(--muted); font-size: 12.5px; margin-top: auto; }
+.size-detail { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.size-detail .detail-title { margin: 0 0 12px; }
+.dgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px 22px; align-items: start; }
+.dgroup h4, .dgroup > summary { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: default; }
+details.dgroup > summary { cursor: pointer; }
+.dgroup ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+table.mini { width: auto; min-width: 100%; }
+.method-list { margin: 0 0 8px; padding-left: 18px; }
+.method-list li { margin-bottom: 3px; }
+.toggle { font-weight: 400; font-size: 12.5px; color: var(--muted); margin-left: 10px; }
+.toggle input { vertical-align: middle; accent-color: var(--accent); }
+mark { background: var(--mark); color: var(--ink); padding: 0 3px; border-radius: 3px; }
+details.section.sub { margin-top: 24px; }
+.charts2 { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.cli { margin: 8px 0; }
+.cli-line { display: flex; gap: 8px; align-items: flex-start; margin-top: 3px; }
+.cli-line code { flex: 1; min-width: 0; background: var(--chip); border-radius: 6px; padding: 6px 8px; overflow-wrap: anywhere; }
+
+/* Resource use in the answer card */
+.res { margin: 4px 0 14px; }
+.res-head { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.res-head b { color: var(--ink); }
+.res-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 44px; gap: 10px; align-items: center; font-size: 13px; padding: 2px 0; }
+.res-row .bar { margin: 0; display: block; height: 8px; }
+.res-row .fill { display: block; }
+.res-row .res-v { text-align: right; font-variant-numeric: tabular-nums; }
+.res-bind .res-k { font-weight: 600; }
+
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <h1>FortiSOAR sizing calculator</h1>
+  <div class="toolbar" role="toolbar" aria-label="Share and manage this sizing">
+    <button type="button" class="icon" id="btn-copy" title="Copy a link to this sizing" aria-label="Copy a link to this sizing">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07"/></svg>
+    </button>
+    <button type="button" class="icon" id="btn-export" title="Export this scenario as JSON" aria-label="Export this scenario as JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+    </button>
+    <button type="button" class="icon" id="btn-import" title="Import a scenario JSON" aria-label="Import a scenario JSON">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 17v3h16v-3"/></svg>
+    </button>
+    <input type="file" id="file-import" accept="application/json,.json" hidden>
+    <button type="button" class="icon" id="btn-reset" title="Reset everything to the defaults" aria-label="Reset everything to the defaults">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    </button>
+  </div>
+  <p class="notice" id="notice" role="status" aria-live="polite"></p>
+</header>
+
+<p class="lede">Answer a few questions about your SOC and this page recommends a FortiSOAR box. Everything else is under the sections at the bottom.</p>
+
+<div class="layout">
+<div class="col-in">
+<section class="card" id="soc" aria-labelledby="h-soc">
+  <h2 id="h-soc">How big is your SOC?</h2>
+  <div class="mode-row">
+    <span class="lbl" id="h-mode">What is this for?</span>
+    <div id="mode-toggle" class="seg" role="group" aria-labelledby="h-mode"></div>
+  </div>
+  <div class="mode-row" id="tier-row">
+    <span class="lbl" id="h-tier">Typical size</span>
+    <div id="tier-toggle" class="seg" role="group" aria-labelledby="h-tier"></div>
+    <p class="muted tier-note" id="tier-note"></p>
+  </div>
+  <div id="soc-fields" class="fields"></div>
+</section>
+<div class="stack stack-in">
+  <details class="section" id="d-more">
+    <summary>More workload detail<small>Incidents, playbook steps, connectors, how long data is kept</small></summary>
+    <div class="section-body">
+      <div id="detail-fields" class="fields"></div>
+    </div>
+  </details>
+</div>
+</div>
+<aside class="col-out">
+<section class="card answer" id="answer" aria-labelledby="answer-name">
+  <div class="answer-top">
+    <p class="eyebrow" id="answer-eyebrow"></p>
+    <button type="button" class="small" id="btn-back" hidden>Back to the recommended box</button>
+  </div>
+  <div id="answer-body"></div>
+</section>
+</aside>
+</div>
+
+<section aria-labelledby="h-sizes">
+  <h2 class="section-title" id="h-sizes">Four sizes</h2>
+  <p class="muted">Click a size to see what was measured on it. The tagged size is the one recommended above.</p>
+  <div id="size-cards" class="size-cards"></div>
+  <div id="size-detail" class="size-detail" aria-live="polite"></div>
+</section>
+
+<section class="stack" aria-label="More detail">
+  <details class="section" id="d-own">
+    <summary>Use my own box<small>Enter the vCPU, RAM and disk of a box you already have</small></summary>
+    <div class="section-body">
+      <div id="own-fields" class="fields"></div>
+      <div class="actions-row">
+        <button type="button" class="small" id="btn-evaluate-own">Evaluate this box</button>
+      </div>
+    </div>
+  </details>
+
+
+  <details class="section" id="d-full">
+    <summary>Full breakdown<small>CPU and RAM bars, disk partitions, growth, latency, headroom, settings to apply</small></summary>
+    <div class="section-body" id="full"></div>
+  </details>
+
+  <details class="section" id="d-compare">
+    <summary>Compare sizes<small>Pin up to three scenarios and read them side by side</small></summary>
+    <div class="section-body">
+      <p class="muted">Load the workload of a size, or pin the current scenario. The first column is the box you are looking at now.</p>
+      <div class="actions-row" id="preset-buttons"></div>
+      <div class="actions-row" style="margin-top:10px">
+        <button type="button" class="small" id="btn-pin">Pin current scenario</button>
+        <span class="muted" id="pin-count"></span>
+      </div>
+      <div class="table-wrap" id="compare"></div>
+    </div>
+  </details>
+
+  <details class="section" id="d-assump">
+    <summary>Assumptions<small>Every coefficient the model uses, with its default, basis and source</small></summary>
+    <div class="section-body">
+      <div class="assump-tools">
+        <span id="assump-count" class="muted"></span>
+        <button type="button" class="small" id="btn-reset-assump">Reset all assumptions</button>
+      </div>
+      <div id="assump-groups"></div>
+    </div>
+  </details>
+
+  <details class="section" id="d-bench">
+    <summary>How we measured<small>Benchmark charts, tables and the method</small></summary>
+    <div class="section-body" id="bench"></div>
+  </details>
+
+  <details class="section" id="d-sources">
+    <summary>Sources<small>The documents and runs behind the figures</small></summary>
+    <div class="section-body" id="sources"></div>
+  </details>
+</section>
+
+</div>
+
+<script>const DATA = {"lab":{"vcpu":4,"tested_vcpu":6,"ram_gb":12,"disk_gb":80,"current_gb":21,"mb_per_alert":0.08,"min_free_mb":2723,"elasticsearch":false,"run_4vcpu":[{"users":10,"p50_s":4.0,"error_pct":0.6,"cpu_peak":100.0,"failed_sign_ins":0},{"users":15,"p50_s":6.1,"error_pct":0.0,"cpu_peak":100.0,"failed_sign_ins":0},{"users":20,"p50_s":7.3,"error_pct":0.9,"cpu_peak":100.0,"failed_sign_ins":1}],"run_6vcpu":[{"users":10,"p50_s":2.9,"error_pct":0.5,"cpu_peak":73.0,"failed_sign_ins":0},{"users":15,"p50_s":4.3,"error_pct":0.9,"cpu_peak":73.0,"failed_sign_ins":0},{"users":20,"p50_s":4.1,"error_pct":1.6,"cpu_peak":99.0,"failed_sign_ins":0}],"tunables":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"}},"fills":{"tiers":{"smb":{"label":"SMB","rationale":"A small team on one box: a few analysts, a few thousand alerts a day, 90-day retention.","inputs":{"users":5,"alerts_per_day":2000,"incidents_per_day":20,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":5,"ai_per_day":20,"connectors":2,"polls_per_hour":12,"alert_days":90,"log_days":15,"audit_days":90,"mb_per_alert":0.08,"elasticsearch":true,"ha":"single","rtt_ms":0.0,"sla_run_p95_s":60.0}},"enterprise":{"label":"Enterprise","rationale":"A large SOC with a two-node HA pair close together and 180-day retention.","inputs":{"users":25,"alerts_per_day":20000,"incidents_per_day":200,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":12,"ai_per_day":200,"connectors":10,"polls_per_hour":12,"alert_days":180,"log_days":30,"audit_days":180,"mb_per_alert":0.08,"elasticsearch":true,"ha":"ha2","rtt_ms":2.0,"sla_run_p95_s":60.0}},"hyperscale":{"label":"Hyperscale","rationale":"A very large SOC: three nodes at 5 ms and a year of alerts. Past any single box measured.","inputs":{"users":100,"alerts_per_day":200000,"incidents_per_day":1000,"playbooks_per_day":null,"playbooks_per_alert":3,"steps_per_playbook":12,"ai_per_day":1000,"connectors":30,"polls_per_hour":12,"alert_days":365,"log_days":30,"audit_days":365,"mb_per_alert":0.08,"elasticsearch":true,"ha":"ha3","rtt_ms":5.0,"sla_run_p95_s":60.0}}},"tier_order":["smb","enterprise","hyperscale"],"lab":{"label":"Lab or demo","rationale":"A lab or demo: a few analysts and a light load, search off, 30-day retention.","inputs":{"users":3,"alerts_per_day":2400,"incidents_per_day":5,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":5,"ai_per_day":5,"connectors":2,"polls_per_hour":12,"alert_days":30,"log_days":7,"audit_days":30,"mb_per_alert":0.08,"elasticsearch":false,"ha":"single","rtt_ms":0.0,"sla_run_p95_s":60.0}}},"workload_keys":["users","alerts_per_day","incidents_per_day","playbooks_per_day","playbooks_per_alert","steps_per_playbook","ai_per_day","connectors","polls_per_hour","alert_days","log_days","audit_days","mb_per_alert","elasticsearch","ha","rtt_ms","sla_run_p95_s"],"envelope":{"analysts":15,"alerts_per_hour":1200},"coefficients":[{"key":"data.AUDIT_GB_PER_WEEK_AT_5040_ALERTS_DAY","ns":"data","name":"AUDIT_GB_PER_WEEK_AT_5040_ALERTS_DAY","group":"Disk","value":7.0,"default":7.0,"basis":"docs","source":"Audit log per week at 5040 alerts/day, GB (docs: sizing guide).","used":true,"editable":true,"t":"f"},{"key":"data.BOX_LADDER","ns":"data","name":"BOX_LADDER","group":"Workload","value":[[4,12],[8,32],[12,48],[16,64],[24,96],[32,128],[48,192],[64,256]],"default":[[4,12],[8,32],[12,48],[16,64],[24,96],[32,128],[48,192],[64,256]],"basis":"model","source":"Boxes the calculator recommends, smallest first: the four sizes on the page (Lab 4/12, Standard 8/32, Medium 12/48, Large 16/64, from the 8.0.1 deployment guide), then custom boxes at the same 4 GB per vCPU. Only these are offered, so a recommendation is always a named size or a clearly custom box.","used":true,"editable":false},{"key":"data.CELERY_HEADROOM","ns":"data","name":"CELERY_HEADROOM","group":"CPU","value":3.0,"default":3.0,"basis":"measured","source":"Celery pool head-room over the average busy workers (bench:thr1; 4 workers fell behind at 100 alerts/hour with about 30 s enrichment runs).","used":true,"editable":true,"t":"f"},{"key":"data.CELERY_WORKER_MB","ns":"data","name":"CELERY_WORKER_MB","group":"RAM","value":250,"default":250,"basis":"measured","source":"Resident memory per extra celery worker and per integrations uwsgi process (bench:thr1 svc_mb).","used":true,"editable":true,"t":"i"},{"key":"data.COMBINED_MEASURED_ALERTS_PER_HOUR","ns":"data","name":"COMBINED_MEASURED_ALERTS_PER_HOUR","group":"Measured range","value":1200,"default":1200,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.COMBINED_MEASURED_ANALYSTS","ns":"data","name":"COMBINED_MEASURED_ANALYSTS","group":"Measured range","value":20,"default":20,"basis":"measured","source":"The combined runs above, for the measured-range warning only (not a sizing rule).","used":true,"editable":true,"t":"i"},{"key":"data.CPU_TARGET_UTILISATION","ns":"data","name":"CPU_TARGET_UTILISATION","group":"Targets","value":0.8,"default":0.8,"basis":"model","source":"Utilisation the calculator treats as the limit for CPU and RAM headroom (model).","used":true,"editable":true,"t":"f"},{"key":"data.DISK_HEADROOM","ns":"data","name":"DISK_HEADROOM","group":"Disk","value":2.0,"default":2.0,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.ENVELOPE_ALERTS_PER_HOUR","ns":"data","name":"ENVELOPE_ALERTS_PER_HOUR","group":"Targets","value":1200,"default":1200,"basis":"model","source":"","used":false,"editable":true,"t":"i"},{"key":"data.ENVELOPE_ANALYSTS","ns":"data","name":"ENVELOPE_ANALYSTS","group":"Targets","value":15,"default":15,"basis":"measured","source":"One box's measured envelope: the planning limit for signed-in analysts (see UI_SUPPORTED_USERS_6VCPU) and the sustained alert rate measured on one box at 3 steps (bench:pb1200, 6 vCPU). Beyond these, one box is not the answer.","used":false,"editable":true,"t":"i"},{"key":"data.ES_MB_PROCESS","ns":"data","name":"ES_MB_PROCESS","group":"RAM","value":5000,"default":5000,"basis":"docs","source":"Executed playbook log per run, KB (docs: sizing guide). Elasticsearch process and default 4 GB heap, MB. Measured (bench:es-onoff, 8 vCPU / 32 GB box): stopping ES freed 5.0 GB of host memory; its unit held 5.4 GB. The index itself was too small there to size.","used":true,"editable":true,"t":"i"},{"key":"data.ES_TO_PGSQL_RATIO","ns":"data","name":"ES_TO_PGSQL_RATIO","group":"Disk","value":1.0,"default":1.0,"basis":"docs","source":"Elasticsearch disk use relative to the primary database (docs: 8.0.1 deployment guide, \"ElasticSearch disk usage would be the same as the primary database sizes\"). The OVA layout gave 1/6; the guide wins. pending: the bench index size at 2,000 alerts (run label: disk-per-alert) replaces this.","used":true,"editable":true,"t":"f"},{"key":"data.FAR_NODE_SHARE_THREE_NODES","ns":"data","name":"FAR_NODE_SHARE_THREE_NODES","group":"HA","value":0.3333333333333333,"default":0.3333333333333333,"basis":"docs","source":"Fraction of runs that land on a far HA node (docs: about a third with three nodes).","used":true,"editable":true,"t":"f"},{"key":"data.GUIDE_ES_PARTITION_GB","ns":"data","name":"GUIDE_ES_PARTITION_GB","group":"Disk","value":150,"default":150,"basis":"model","source":"/var/lib/elasticsearch and /var/lib/pgsql rows of the guide table.","used":true,"editable":true,"t":"i"},{"key":"data.GUIDE_FIXED_PARTITIONS_GB","ns":"data","name":"GUIDE_FIXED_PARTITIONS_GB","group":"Disk","value":{"/":30,"/boot":1.5,"/tmp":5,"/opt":20,"/var":10,"/var/lib/rabbitmq":11.5,"/var/log":10,"/var/log/audit":1,"/var/log/cyops/coredump":49,"/home":10},"default":{"/":30,"/boot":1.5,"/tmp":5,"/opt":20,"/var":10,"/var/lib/rabbitmq":11.5,"/var/log":10,"/var/log/audit":1,"/var/log/cyops/coredump":49,"/home":10},"basis":"model","source":"The guide's partition table (GB). Fixed partitions are everything except pgsql and Elasticsearch.","used":true,"editable":false},{"key":"data.GUIDE_MIN_DISK_GB","ns":"data","name":"GUIDE_MIN_DISK_GB","group":"Targets","value":500,"default":500,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.GUIDE_MIN_RAM_GB","ns":"data","name":"GUIDE_MIN_RAM_GB","group":"Targets","value":32,"default":32,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.GUIDE_MIN_VCPU","ns":"data","name":"GUIDE_MIN_VCPU","group":"Targets","value":8,"default":8,"basis":"docs","source":"--- FortiSOAR 8.0.1 deployment guide (docs:deployment-guide, \"Recommended Resource Requirements\", \"Following is a table that contains the recommended disk sizes\", and the Procedure step 2) ------- Minimum for a standard install: 8 vCPU, 32 GB RAM, 500 GB disk. Below it the guide lists masked Elasticsearch data, restricted audit logs and failing services.","used":true,"editable":true,"t":"i"},{"key":"data.GUIDE_PGSQL_PARTITION_GB","ns":"data","name":"GUIDE_PGSQL_PARTITION_GB","group":"Disk","value":1000,"default":1000,"basis":"model","source":"","used":false,"editable":true,"t":"i"},{"key":"data.GUIDE_REC_DISK_GB","ns":"data","name":"GUIDE_REC_DISK_GB","group":"Targets","value":1024,"default":1024,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.GUIDE_REC_RAM_GB","ns":"data","name":"GUIDE_REC_RAM_GB","group":"Targets","value":48,"default":48,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.GUIDE_REC_VCPU","ns":"data","name":"GUIDE_REC_VCPU","group":"Targets","value":12,"default":12,"basis":"model","source":"Recommended: 12 vCPU, 48 GB RAM, 1 TB disk, SSD preferred.","used":true,"editable":true,"t":"i"},{"key":"data.INTEGRATIONS_PROC_MB","ns":"data","name":"INTEGRATIONS_PROC_MB","group":"RAM","value":240,"default":240,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.LAB_CURRENT_USE_GB","ns":"data","name":"LAB_CURRENT_USE_GB","group":"Disk","value":21,"default":21,"basis":"measured","source":"Lab disk in use: measured on a lab box after the benches (df total, 2026-12-13). The lab disk is this plus growth over retention (MB_PER_ALERT and the playbook log size), and never below LAB_DISK_GB.","used":true,"editable":true,"t":"i"},{"key":"data.LAB_DISK_GB","ns":"data","name":"LAB_DISK_GB","group":"Disk","value":80,"default":80,"basis":"measured","source":"Lab size (below the guide minimum, labs and demos only): the bare minimum that runs FortiSOAR in a lab. Small-profile figure from the bench; NOT proven by a fresh build. Lab disk is the small profile's use (about 12 GB) plus headroom.","used":true,"editable":true,"t":"i"},{"key":"data.LAB_MIN_FREE_MB","ns":"data","name":"LAB_MIN_FREE_MB","group":"RAM","value":2723,"default":2723,"basis":"measured","source":"Lowest guest memory available over the bench:vcpu4f run (merged file, 20-user level): measured.","used":false,"editable":true,"t":"i"},{"key":"data.LAB_RAM_GB","ns":"data","name":"LAB_RAM_GB","group":"RAM","value":12,"default":12,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.LAB_TESTED_VCPU","ns":"data","name":"LAB_TESTED_VCPU","group":"CPU","value":6,"default":6,"basis":"measured","source":"The lab profile the bench tested in full (6 vCPU). Boxes up to it are named Lab.","used":false,"editable":true,"t":"i"},{"key":"data.LAB_VCPU","ns":"data","name":"LAB_VCPU","group":"CPU","value":4,"default":4,"basis":"measured","source":"Lab size vCPU and RAM. 4 vCPU is the bench:vcpu4f box (10, 15 and 20 users held, CPU at 100%). 12 GB is the smallest tested box (small profile, Elasticsearch off). Below 12 GB is untested.","used":true,"editable":true,"t":"i"},{"key":"data.MB_PER_ALERT","ns":"data","name":"MB_PER_ALERT","group":"Disk","value":0.08,"default":0.08,"basis":"measured","source":"Stored MB per alert, measured (bench:disk2000): 2,000 alerts of 25 KB each (FortiSIEM-shaped XML) grew primary data (indexes included) by 35 MB, audit by 53 MB and workflow logs by 72 MB: 0.080 MB per alert in total (primary 0.017, audit 0.027, workflow logs 0.036). The 0.1 MB assumption was close. Elasticsearch index size is not measured (ES is masked on the bench box). Raise this with --mb-per-alert when alerts carry attachments.","used":true,"editable":true,"t":"f"},{"key":"data.MEASURED_ALERTS_PER_HOUR_STANDARD","ns":"data","name":"MEASURED_ALERTS_PER_HOUR_STANDARD","group":"Measured range","value":3600,"default":3600,"basis":"measured","source":"The measured range of the standard install: 8 to 32 vCPU, up to 80 analysts, alerts created through the API at up to 3,600 an hour (bench:e92-*v-think-ui-*, e92-8v-ingest-3600, e92-12v-ingest-3600).","used":true,"editable":true,"t":"i"},{"key":"data.MEMORY_HEADROOM","ns":"data","name":"MEMORY_HEADROOM","group":"RAM","value":1.2,"default":1.2,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.NEAR_SECONDS_PER_STEP","ns":"data","name":"NEAR_SECONDS_PER_STEP","group":"Latency","value":0.14,"default":0.14,"basis":"docs","source":"--- Playbook run time (docs:HA setup reference, measured on the 8.0.1 cluster) ----------------- Near-node run time per persisted step, seconds (bench:pb600s9: 1.23 s mean over 9 steps = 0.14 per step, through the origin; bench:pb200: 0.31 s for 3 steps, so small playbooks are over-predicted). The docs figure (0.23 s per step, HA cluster, set_variable steps) is kept for comparison.","used":true,"editable":true,"t":"f"},{"key":"data.NEAR_SECONDS_PER_STEP_DOCS","ns":"data","name":"NEAR_SECONDS_PER_STEP_DOCS","group":"Latency","value":0.23,"default":0.23,"basis":"model","source":"","used":false,"editable":true,"t":"f"},{"key":"data.OPT_GB_LARGE","ns":"data","name":"OPT_GB_LARGE","group":"Disk","value":150,"default":150,"basis":"model","source":"","used":false,"editable":true,"t":"i"},{"key":"data.OPT_GB_SMALL","ns":"data","name":"OPT_GB_SMALL","group":"Disk","value":30,"default":30,"basis":"docs","source":"/opt (connector venvs and binaries), GB (docs: 29.8 GiB OVA; 150 GiB in the 4 TB scaling table).","used":false,"editable":true,"t":"i"},{"key":"data.OS_AND_APPS_GB","ns":"data","name":"OS_AND_APPS_GB","group":"Disk","value":40,"default":40,"basis":"model","source":"","used":false,"editable":true,"t":"i"},{"key":"data.PG_SHARED_BUFFERS_MB_PER_GB","ns":"data","name":"PG_SHARED_BUFFERS_MB_PER_GB","group":"Settings","value":240,"default":240,"basis":"measured","source":"Stock pg shared_buffers scales with RAM: 7680MB on the 32 GB bench box (bench:e92 settings_start).","used":true,"editable":true,"t":"i"},{"key":"data.PLAYBOOK_SIZE_STEPS","ns":"data","name":"PLAYBOOK_SIZE_STEPS","group":"Workload","value":{"simple":5,"typical":12,"heavy":25},"default":{"simple":5,"typical":12,"heavy":25},"basis":"measured","source":"Playbook size in plain words: persisted steps per run. \"typical\" is the measured 12-step triage playbook (every step type once or more); simple and heavy are priced at the same measured cost per step.","used":true,"editable":false},{"key":"data.RAM_TARGET_UTILISATION","ns":"data","name":"RAM_TARGET_UTILISATION","group":"Targets","value":0.85,"default":0.85,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.ROOT_GB","ns":"data","name":"ROOT_GB","group":"Disk","value":100,"default":100,"basis":"docs","source":"--- Disk (docs:OVA disk layout reference; the sizing guide) ---------------------------------- Root (OS, /var, logs) partition, GB (docs: 100 GiB OVA disk). Kept for the OVA comparison.","used":false,"editable":true,"t":"i"},{"key":"data.ROUND_TRIPS_CONNECTOR_LIST","ns":"data","name":"ROUND_TRIPS_CONNECTOR_LIST","group":"HA","value":117,"default":117,"basis":"docs","source":"Connector list round trips, sequential (docs: about 35 s at 300 ms RTT, over a hundred queries).","used":false,"editable":true,"t":"i"},{"key":"data.ROUND_TRIPS_PER_SET_VARIABLE_STEP_DOCS","ns":"data","name":"ROUND_TRIPS_PER_SET_VARIABLE_STEP_DOCS","group":"HA","value":24,"default":24,"basis":"docs","source":"Sequential round trips per persisted set_variable step (docs: 7.3 s per step at about 300 ms RTT, 20 steps; about 24 round trips). Kept for comparison with the bench figure.","used":false,"editable":true,"t":"i"},{"key":"data.ROUND_TRIPS_PER_STEP","ns":"data","name":"ROUND_TRIPS_PER_STEP","group":"HA","value":55,"default":55,"basis":"measured","source":"Sequential database round trips per find_record step, fitted from the RTT sweep (bench:rtt0, bench:rtt30, bench:rtt60: 10 steps, 3 runs each, linear fit 2.45 s + 0.552 s per RTT-ms per run).","used":true,"editable":true,"t":"i"},{"key":"data.RUN_LOG_KB","ns":"data","name":"RUN_LOG_KB","group":"Disk","value":5,"default":5,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.STANDARD_MIN_VCPU","ns":"data","name":"STANDARD_MIN_VCPU","group":"CPU","value":8,"default":8,"basis":"model","source":"Below this vCPU count the small-profile figures above apply; from it up, the standard install's.","used":true,"editable":true,"t":"i"},{"key":"data.STANDARD_RUN_CPU_SCALE","ns":"data","name":"STANDARD_RUN_CPU_SCALE","group":"Measured range","value":0.433,"default":0.433,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.STANDARD_STOCK_SETTINGS","ns":"data","name":"STANDARD_STOCK_SETTINGS","group":"Settings","value":{"celery.autoscale":"20,16","uwsgi.integrations.processes":"16","uwsgi.sealab.processes":"16","fsr_workflow.workers":"8","fsr_ai_celery.autoscale":"3,2","php.max_children":"24","php.start_servers":"8","php.min_spare_servers":"6","php.max_spare_servers":"12","tomcat.xmx":"4096M","tomcat.gc":"ParallelGC","tomcat.ssl_max_threads":"150","pg.max_connections":"300"},"default":{"celery.autoscale":"20,16","uwsgi.integrations.processes":"16","uwsgi.sealab.processes":"16","fsr_workflow.workers":"8","fsr_ai_celery.autoscale":"3,2","php.max_children":"24","php.start_servers":"8","php.min_spare_servers":"6","php.max_spare_servers":"12","tomcat.xmx":"4096M","tomcat.gc":"ParallelGC","tomcat.ssl_max_threads":"150","pg.max_connections":"300"},"basis":"measured","source":"--- Standard-install settings floor ------------------------------------------------------------- Stock settings of a standard install, read on the bench box at 8 vCPU / 32 GB before any tuning (tune show; bench:e92 settings_start). On boxes of STANDARD_MIN_VCPU and up these are floors: the small-profile formulas never lower them, and a sized value above one replaces it only with a measured basis. The 40-analyst limit was measured on exactly these values.","used":true,"editable":false},{"key":"data.UI_15_BASELINE","ns":"data","name":"UI_15_BASELINE","group":"Latency","value":{"p50_ms":4049,"p95_ms":13611,"error_rate":0.0119,"failed_sign_ins":1},"default":{"p50_ms":4049,"p95_ms":13611,"error_rate":0.0119,"failed_sign_ins":1},"basis":"measured","source":"Measured at 15 users on the baseline (bench:b15-rep): p50, p95, error rate, failed sign-ins.","used":false,"editable":false},{"key":"data.UI_ERROR_LIMIT","ns":"data","name":"UI_ERROR_LIMIT","group":"Targets","value":0.05,"default":0.05,"basis":"measured","source":"The 5% error-rate rule (bench:thr1, bench:b15-rep, bench:exp-php12). 15 users held, 20 failed. The vCPU scaling runs never exceeded 3.6% error at 20 users, and pyfsr's p95 rule stopped only the 8 vCPU run (at 20 users). The user limit is therefore flat across 4 to 12 vCPU in the measured range.","used":false,"editable":true,"t":"f"},{"key":"data.UI_P50_BASE_MS","ns":"data","name":"UI_P50_BASE_MS","group":"Latency","value":1650,"default":1650,"basis":"measured","source":"--- UI latency and vCPU scaling (bench:vcpu-scaling-4, -6, -8, -12; 10/15/20 users, 2-minute holds) - Joint fit of the p50 page time over the four vCPU sizes and 10, 15, 20 users (12 level means): p50 = (UI_P50_BASE_MS + UI_P50_PER_USER_MS * users) * (UI_VCPU_REF / vcpu) ** UI_VCPU_EXPONENT. RMSE 0.68 s on p50 values of 2 to 7 s: run-to-run spread at one level was about 1 s, so treat the vCPU exponent as a fitted trend, not a tight law. Earlier 6 vCPU fit (bench:thr1, 10-25 users): 1412 + 163 per user; the joint fit replaces it.","used":true,"editable":true,"t":"i"},{"key":"data.UI_P50_PER_USER_MS","ns":"data","name":"UI_P50_PER_USER_MS","group":"Latency","value":185,"default":185,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.UI_P50_RMSE_MS","ns":"data","name":"UI_P50_RMSE_MS","group":"Latency","value":680,"default":680,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.UI_P95_OVER_P50","ns":"data","name":"UI_P95_OVER_P50","group":"Latency","value":2.9,"default":2.9,"basis":"measured","source":"p95 over p50 for the same 12 level means: median 2.9, range 1.6 to 4.8 (bench:vcpu-scaling-*).","used":true,"editable":true,"t":"f"},{"key":"data.UI_STANDARD_LEVELS","ns":"data","name":"UI_STANDARD_LEVELS","group":"Latency","value":{"8":{"20":[5.2,8.0,0.0,1.0],"40":[6.4,13.8,0.017,0.97],"60":[7.9,34.4,0.095,0.98]},"12":{"20":[5.4,8.3,0.0,0.72],"40":[6.1,12.5,0.006,0.91],"60":[9.9,35.0,0.034,0.91]},"16":{"40":[6.4,14.8,0.006,0.71],"60":[13.4,35.7,0.02,0.88],"80":[9.8,80.4,0.215,0.95]},"24":{"40":[8.1,18.6,0.02,0.78],"60":[11.5,44.8,0.062,0.79],"80":[7.8,38.4,0.196,0.76]},"32":{"40":[8.1,22.0,0.042,0.65],"60":[11.0,47.4,0.079,0.7],"80":[8.3,51.5,0.204,0.67]}},"default":{"8":{"20":[5.2,8.0,0.0,1.0],"40":[6.4,13.8,0.017,0.97],"60":[7.9,34.4,0.095,0.98]},"12":{"20":[5.4,8.3,0.0,0.72],"40":[6.1,12.5,0.006,0.91],"60":[9.9,35.0,0.034,0.91]},"16":{"40":[6.4,14.8,0.006,0.71],"60":[13.4,35.7,0.02,0.88],"80":[9.8,80.4,0.215,0.95]},"24":{"40":[8.1,18.6,0.02,0.78],"60":[11.5,44.8,0.062,0.79],"80":[7.8,38.4,0.196,0.76]},"32":{"40":[8.1,22.0,0.042,0.65],"60":[11.0,47.4,0.079,0.7],"80":[8.3,51.5,0.204,0.67]}},"basis":"measured","source":"Standard install, the box's own tunables (php-fpm 24 workers), analysts pausing 15 to 45 s between pages, 5-minute holds, sign-ins spread over 90 s (bench:e92-{8,12,16}v-think-ui-*). Per vCPU and users: (p50 s, p95 s, error rate, box CPU peak). Capacity is flat from 8 to 16 vCPU: the 24 php-fpm workers and a PostgreSQL connection per API request bind before the cores do (php-fpm hit max_children in every run).","used":false,"editable":false},{"key":"data.UI_STANDARD_PAGE_LEVELS","ns":"data","name":"UI_STANDARD_PAGE_LEVELS","group":"Latency","value":[20,40,60],"default":[20,40,60],"basis":"model","source":"Analyst levels whose page times feed the standard-install estimate. 80 is left out: at 80 analysts 20% of requests failed at every size, so its p50 reads low.","used":true,"editable":false},{"key":"data.UI_SUPPORTED_USERS_6VCPU","ns":"data","name":"UI_SUPPORTED_USERS_6VCPU","group":"Targets","value":15,"default":15,"basis":"model","source":"","used":false,"editable":true,"t":"i"},{"key":"data.UI_SUPPORTED_USERS_STANDARD","ns":"data","name":"UI_SUPPORTED_USERS_STANDARD","group":"Targets","value":40,"default":40,"basis":"measured","source":"Planning limit for the standard install: 40 analysts held under the 5% rule at 8, 12, 16, 24 and 32 vCPU; 60 broke it at 8, 24 and 32 vCPU and put p95 over 30 s at every size. At 24 and 32 vCPU the box CPU peaked at 65 to 79%: more cores do not add analysts. Raising php-fpm max_children does not lift it either: at 16 vCPU with 48 workers 40 analysts gave 5.6% errors and with 64 workers 3.7% (24 workers: 0.6%), and 60 analysts 8.0% and 7.7% (bench:e92-16v-php48-ui-*, e92-16v-php64-ui-*).","used":true,"editable":true,"t":"i"},{"key":"data.UI_VCPU_EXPONENT","ns":"data","name":"UI_VCPU_EXPONENT","group":"Latency","value":0.55,"default":0.55,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.UI_VCPU_REF","ns":"data","name":"UI_VCPU_REF","group":"Latency","value":6,"default":6,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"data.USED_MB_AT_SMALL","ns":"data","name":"USED_MB_AT_SMALL","group":"RAM","value":9600,"default":9600,"basis":"measured","source":"--- Box resources (bench:thr1 guest samples) --------------------------------------------------- Guest memory in use at the small profile with no extra users (bench:thr1, 10-user level).","used":true,"editable":true,"t":"i"},{"key":"data.USER_MB","ns":"data","name":"USER_MB","group":"RAM","value":46,"default":46,"basis":"measured","source":"Resident memory per signed-in UI user: slope of guest used memory on users over the 12 vCPU-scaling level means (bench:vcpu-scaling-*): 46 MB per user. Replaces the 65 MB of bench:thr1.","used":true,"editable":true,"t":"i"},{"key":"data.VCPU_ACTIVE_STANDARD","ns":"data","name":"VCPU_ACTIVE_STANDARD","group":"CPU","value":1.3,"default":1.3,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_BASE","ns":"data","name":"VCPU_BASE","group":"CPU","value":1.5,"default":1.5,"basis":"measured","source":"Background CPU of the small profile with no playbooks and no users (bench:thr1, 1-2 vCPU).","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_BASE_STANDARD","ns":"data","name":"VCPU_BASE_STANDARD","group":"CPU","value":0.16,"default":0.16,"basis":"model","source":"Per-load CPU model of the standard install (8 vCPU and up). Each load is measured on its own and the loads are summed against the CPU target; the limit is the first resource to reach its target, so no combination needs its own test. All at 8 vCPU, averages not peaks, net of idle (bench:e92-*): - background: busy CPU in the 60 s before each playbook run with nothing running, 2.0% of 8 vCPU (playbook/e92-8v-mix-*.json idle windows) -> 0.16 vCPU; - an active box: the 12-step triage playbook on its own at 600, 1,200 and 2,400 alerts an hour used 3.13, 4.95 and 7.23 vCPU (playbook/e92-8v-mix-mix, e92-8v-mixalone-r1200, -r2400; the last at 92.5% busy, saturated). The line through the first two: 1.31 vCPU + 10.9 vCPU-s per alert and run. 20 and 40 analysts alone used 2.84 and 4.40 vCPU (e92-8v-think-ui-20, e92-8v-combo-ui20, e92-8v-combo2-ui20-r0, e92-8v-think-ui-40): 1.26 + 0.079 per analyst. The two fixed parts agree: about 1.3 vCPU of work runs while the box serves anything, once, not per load. That fixed part made a run look like 19.2 vCPU-s at 600 an hour and 12.9 at 2,400, and like 6.6 to 12.2 next to analysts: it is not a per-run cost; - alerts with no playbook: 1,200 and 3,600 an hour used 1.21 and 2.84 vCPU (e92-8v-ingest-1200, e92-8v-ingest-3600): 2.45 vCPU-s per alert at the margin; - a run: 10.9 - 2.45 = 8.45 vCPU-s for the 12-step playbook, against 19.5 from the per-step figures below (measured at 1,200 an hour, fixed part included): those are scaled by 8.45 / 19.5; - analysts past 40 add no CPU: the box serves about 1.1 to 1.2 pages a second at every size from 8 to 32 vCPU and with 24, 48 or 64 php-fpm workers (300 to 356 pages in 5 minutes at 40 to 60 analysts), and 40 analysts pausing 15 to 45 s already ask for about that (40 / (30 s + 6 s) = 1.1). This page does not establish the cause of the 40-analyst limit; it is a limit of the model, measured at the sizes listed. Validation (predicted from the figures above, measured average busy %; no combination was fitted): 20 analysts + 600/h 61% vs 62% (2.7% errors, passed; e92-8v-combo3-ui20-r600); 20 analysts + 1,200/h 84% vs 74% and 87% (5.0%, 5.7% errors); 20 analysts + 2,400/h asked 129% vs 95% busy with 7.0% errors; the playbook alone at 2,400/h 109% vs 92.5% busy (both saturated). Alerts with no playbook read 11 points high (the fixed active work is smaller when only alerts arrive): conservative. See the tests. At 20 analysts php-fpm had 2.6 busy workers on average (6.6 peak) and PostgreSQL 38 client backends, under 1 active, about 2 new connections a second (e92-8v-combo3-ui20-r0, sampled from process state and titles): neither is near a limit there.","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_PER_ANALYST_STANDARD","ns":"data","name":"VCPU_PER_ANALYST_STANDARD","group":"CPU","value":0.079,"default":0.079,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_PER_BUSY_WORKER","ns":"data","name":"VCPU_PER_BUSY_WORKER","group":"CPU","value":0.25,"default":0.25,"basis":"model","source":"Busy workers still size the celery pool (Little's law), not the CPU.","used":false,"editable":true,"t":"f"},{"key":"data.VCPU_PER_USER","ns":"data","name":"VCPU_PER_USER","group":"CPU","value":0.23,"default":0.23,"basis":"measured","source":"CPU per signed-in active UI user: mean of guest busy vCPU over users across the 12 vCPU-scaling level means (bench:vcpu-scaling-*): 0.23 vCPU per user (median 0.18, spread 0.09 to 0.54).","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_AI_INVESTIGATION","ns":"data","name":"VCPU_SECONDS_PER_AI_INVESTIGATION","group":"CPU","value":60.0,"default":60.0,"basis":"model","source":"vCPU-seconds per AI investigation (model; pending a measured AI run).","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_ALERT","ns":"data","name":"VCPU_SECONDS_PER_ALERT","group":"CPU","value":4.2,"default":4.2,"basis":"measured","source":"CPU of one alert created through the API with no playbook of its own (the box's own on-create work and indexing included), standard install, bench:e92-8v-ingest-1200, e92-8v-ingest-3600 and e92-12v-ingest-3600: 4.7, 3.7 and 4.2 vCPU-s per alert, mean 4.2. Every run measured above created its own alert, so the base per run is VCPU_SECONDS_PER_RUN_STANDARD - VCPU_SECONDS_PER_ALERT, and each alert costs this once.","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_ALERT_STANDARD","ns":"data","name":"VCPU_SECONDS_PER_ALERT_STANDARD","group":"CPU","value":2.45,"default":2.45,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_POLL","ns":"data","name":"VCPU_SECONDS_PER_POLL","group":"CPU","value":2.2,"default":2.2,"basis":"measured","source":"vCPU-seconds per connector poll: one scheduled run (the measured base per run, 5.7 - 4.2 for its alert) plus one connector step (cyops_utilities, 0.68 measured), from the bench:e92 runs. Records a poll creates count as alerts.","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_RUN_STANDARD","ns":"data","name":"VCPU_SECONDS_PER_RUN_STANDARD","group":"CPU","value":5.7,"default":5.7,"basis":"measured","source":"Standard install (8 vCPU and up, the box's own tunables): CPU per alert-triggered run, by step type. Each type ran as its own playbook (trigger, 5 steps of the type, end; the loop is one for-each of 20 updates) at 1,200 alerts/hour for 3 minutes, 61 runs, at 12, 16, 24 and 32 vCPU (bench:e92-{12,16,24,32}v-mix-*). Cost per step = (run - trigger-only run) / steps, averaged over the four sizes; run totals agreed within about 20% across sizes with no trend, except create_record (below). A realistic 12-step triage playbook using every type measured 23.0, 24.1 and 24.3 vCPU-s per run at 16, 24 and 32 vCPU; these figures predict 21.7 (9% under). The same playbook measured 19.2 at 8 vCPU and 22.5 at 12 vCPU, driven from the bench host (bench:e92-8v-mix-mix, e92-12v-mix-mix); 23.8 is kept as the planning figure (conservative below 16 vCPU). Starting the runs from another host changed the cost by 1 to 4% (update and find at 12 vCPU, bench:e92-12v-mix-{update,find} against the earlier runs).","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_STEP","ns":"data","name":"VCPU_SECONDS_PER_STEP","group":"CPU","value":1.6,"default":1.6,"basis":"measured","source":"Analysts and playbooks together, 8 vCPU, all driven from the bench host (bench:e92-8v-combo-ui20 and e92-8v-combo-ui20-mix): 20 analysts alone gave p50 5.4 s, p95 7.3 s, 0% errors, CPU peak 77%; adding the 12-step triage playbook at 1,200 alerts/hour gave 5.8 s, 7.5 s, 5.0% errors, CPU peak 85%, and the playbooks cost 6.6 vCPU-s per run on top of the analysts against 19.2 alone. The loads do not add up linearly; the model adds them, which over-states CPU (conservative), and the error rate is the limit to watch. Playbook CPU, measured on 6 vCPU at a sustained alert-triggered rate (bench:pb200, pb600, pb1200 at 3 steps; bench:pb600s9 at 9 steps; one run per alert, baseline tunables). CPU above idle per run. Through-origin fit to the 9-step run (14.5 vCPU-s per run = 1.6 per step, the closest to the 10-step presets). The 3-step runs measured 2.7 to 3.3 vCPU-s per run; this constant gives 4.8, so small playbooks are over-predicted (conservative). Two step counts cannot separate a base from the step cost.","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_STEP_STANDARD","ns":"data","name":"VCPU_SECONDS_PER_STEP_STANDARD","group":"CPU","value":1.5,"default":1.5,"basis":"model","source":"CPU per persisted step of the realistic mix: (23.8 - 5.7) / 12 steps. Used when only a step count is known.","used":true,"editable":true,"t":"f"},{"key":"data.VCPU_SECONDS_PER_STEP_TYPE","ns":"data","name":"VCPU_SECONDS_PER_STEP_TYPE","group":"CPU","value":{"set_variable":0.24,"decision":0.15,"delay":0.2,"code_snippet":0.58,"connector_utility":0.68,"aggregate_query":0.72,"child_playbook":0.65,"update_record":0.88,"loop_iteration":0.63,"find_record":1.23,"delete_record":0.28,"create_record":4.04},"default":{"set_variable":0.24,"decision":0.15,"delay":0.2,"code_snippet":0.58,"connector_utility":0.68,"aggregate_query":0.72,"child_playbook":0.65,"update_record":0.88,"loop_iteration":0.63,"find_record":1.23,"delete_record":0.28,"create_record":4.04},"basis":"model","source":"","used":true,"editable":false},{"key":"data.WORKER_RSS_MB","ns":"data","name":"WORKER_RSS_MB","group":"RAM","value":{"php":90,"celery":202,"uwsgi":188,"integrations":296,"workflow":143,"pg_backend":35},"default":{"php":90,"celery":202,"uwsgi":188,"integrations":296,"workflow":143,"pg_backend":35},"basis":"measured","source":"Resident memory per worker process, read on the 8 vCPU bench box at rest (ps RSS, shared pages counted in each, so a ceiling): php-fpm 90 MB (12 workers), celery 202 MB (21), uwsgi 188 MB (43), integrations wsgi 296 MB (17), workflow 143 MB (10), PostgreSQL client backend 35 MB (35).","used":false,"editable":false},{"key":"data.WORKLOAD_LAB","ns":"data","name":"WORKLOAD_LAB","group":"Workload","value":{"label":"Lab or demo","rationale":"A lab or demo: a few analysts and a light load, search off, 30-day retention.","users":3,"alerts_per_day":2400,"incidents_per_day":5,"runs_per_alert":4,"steps_per_playbook":5,"ai_per_day":5,"connectors":2,"nodes":1,"rtt_ms":0,"elasticsearch":false,"alert_days":30,"log_days":7,"audit_days":30},"default":{"label":"Lab or demo","rationale":"A lab or demo: a few analysts and a light load, search off, 30-day retention.","users":3,"alerts_per_day":2400,"incidents_per_day":5,"runs_per_alert":4,"steps_per_playbook":5,"ai_per_day":5,"connectors":2,"nodes":1,"rtt_ms":0,"elasticsearch":false,"alert_days":30,"log_days":7,"audit_days":30},"basis":"model","source":"Model: the Lab or demo fill, set when Lab or demo is picked (below the guide minimum, labs and demos).","used":false,"editable":false},{"key":"data.WORKLOAD_TIERS","ns":"data","name":"WORKLOAD_TIERS","group":"Workload","value":{"smb":{"label":"SMB","rationale":"A small team on one box: a few analysts, a few thousand alerts a day, 90-day retention.","users":5,"alerts_per_day":2000,"incidents_per_day":20,"runs_per_alert":4,"steps_per_playbook":5,"ai_per_day":20,"connectors":2,"nodes":1,"rtt_ms":0,"elasticsearch":true,"alert_days":90,"log_days":15,"audit_days":90},"enterprise":{"label":"Enterprise","rationale":"A large SOC with a two-node HA pair close together and 180-day retention.","users":25,"alerts_per_day":20000,"incidents_per_day":200,"runs_per_alert":4,"steps_per_playbook":12,"ai_per_day":200,"connectors":10,"nodes":2,"rtt_ms":2,"elasticsearch":true,"alert_days":180,"log_days":30,"audit_days":180},"hyperscale":{"label":"Hyperscale","rationale":"A very large SOC: three nodes at 5 ms and a year of alerts. Past any single box measured.","users":100,"alerts_per_day":200000,"incidents_per_day":1000,"runs_per_alert":3,"steps_per_playbook":12,"ai_per_day":1000,"connectors":30,"nodes":3,"rtt_ms":5,"elasticsearch":true,"alert_days":365,"log_days":30,"audit_days":365}},"default":{"smb":{"label":"SMB","rationale":"A small team on one box: a few analysts, a few thousand alerts a day, 90-day retention.","users":5,"alerts_per_day":2000,"incidents_per_day":20,"runs_per_alert":4,"steps_per_playbook":5,"ai_per_day":20,"connectors":2,"nodes":1,"rtt_ms":0,"elasticsearch":true,"alert_days":90,"log_days":15,"audit_days":90},"enterprise":{"label":"Enterprise","rationale":"A large SOC with a two-node HA pair close together and 180-day retention.","users":25,"alerts_per_day":20000,"incidents_per_day":200,"runs_per_alert":4,"steps_per_playbook":12,"ai_per_day":200,"connectors":10,"nodes":2,"rtt_ms":2,"elasticsearch":true,"alert_days":180,"log_days":30,"audit_days":180},"hyperscale":{"label":"Hyperscale","rationale":"A very large SOC: three nodes at 5 ms and a year of alerts. Past any single box measured.","users":100,"alerts_per_day":200000,"incidents_per_day":1000,"runs_per_alert":3,"steps_per_playbook":12,"ai_per_day":1000,"connectors":30,"nodes":3,"rtt_ms":5,"elasticsearch":true,"alert_days":365,"log_days":30,"audit_days":365}},"basis":"model","source":"--- Workload fills (model: typical values, not measured) --------------------------------------- Model: typical SOC workloads for the Production tiers. Picking a tier fills every workload field with these values; editing any field afterwards marks the tier Custom. steps_per_playbook is one of PLAYBOOK_SIZE_STEPS (simple 5, typical 12). runs_per_alert is playbook runs per alert; nodes is 1, 2 or 3; rtt_ms applies only with more than one node.","used":false,"editable":false},{"key":"size.VCPU_BASE","ns":"size","name":"VCPU_BASE","group":"Settings","value":1.5,"default":1.5,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"size.VCPU_PER_USER","ns":"size","name":"VCPU_PER_USER","group":"Settings","value":0.23,"default":0.23,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"size.VCPU_PER_BUSY_WORKER","ns":"size","name":"VCPU_PER_BUSY_WORKER","group":"Settings","value":0.25,"default":0.25,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"size.CELERY_HEADROOM","ns":"size","name":"CELERY_HEADROOM","group":"Settings","value":3.0,"default":3.0,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"size.CELERY_WORKER_MB","ns":"size","name":"CELERY_WORKER_MB","group":"Settings","value":250,"default":250,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"size.INTEGRATIONS_PROC_MB","ns":"size","name":"INTEGRATIONS_PROC_MB","group":"Settings","value":240,"default":240,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"size.USER_MB","ns":"size","name":"USER_MB","group":"Settings","value":46,"default":46,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"size.USED_MB_AT_SMALL","ns":"size","name":"USED_MB_AT_SMALL","group":"Settings","value":9600,"default":9600,"basis":"model","source":"Coefficients live in tune_size_data (each with its run label or source).","used":true,"editable":true,"t":"i"},{"key":"size.MEMORY_HEADROOM","ns":"size","name":"MEMORY_HEADROOM","group":"Settings","value":1.2,"default":1.2,"basis":"model","source":"","used":true,"editable":true,"t":"f"},{"key":"size.ES_MB","ns":"size","name":"ES_MB","group":"Settings","value":5000,"default":5000,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"size.GUIDE_MIN_VCPU","ns":"size","name":"GUIDE_MIN_VCPU","group":"Settings","value":8,"default":8,"basis":"model","source":"","used":true,"editable":true,"t":"i"},{"key":"size.GUIDE_MIN_RAM_GB","ns":"size","name":"GUIDE_MIN_RAM_GB","group":"Settings","value":32,"default":32,"basis":"model","source":"","used":true,"editable":true,"t":"i"}],"inputs":{"alerts_per_day":2400,"incidents_per_day":0,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":12,"step_mix":null,"users":3,"ai_per_day":0,"connectors":2,"polls_per_hour":12,"alert_days":90,"log_days":15,"audit_days":90,"mb_per_alert":0.08,"elasticsearch":false,"ha":"single","rtt_ms":0.0,"vcpu":6,"ram_gb":12,"sla_run_p95_s":60.0,"disk_floor_gb":500,"disk_mode":"guide"},"box":{"vcpu":6,"ram_gb":12,"disk_gb":80},"presets":[{"key":"lab","description":"Lab size, BELOW the guide minimum (4 vCPU, 12 GB, 80 GB disk, small profile, Elasticsearch off): 3 users, 100 alerts/hour. Labs and demos only, not production.","inputs":{"alerts_per_day":2400,"incidents_per_day":0,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":5,"step_mix":null,"users":3,"ai_per_day":0,"connectors":2,"polls_per_hour":12,"alert_days":90,"log_days":15,"audit_days":90,"mb_per_alert":0.08,"elasticsearch":false,"ha":"single","rtt_ms":0.0,"vcpu":4,"ram_gb":12,"sla_run_p95_s":60.0,"disk_floor_gb":80,"disk_mode":"guide"}},{"key":"standard","description":"Standard install, the guide minimum (8 vCPU, 32 GB, 500 GB): 5 users, 100 alerts/hour, Elasticsearch on.","inputs":{"alerts_per_day":2400,"incidents_per_day":0,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":12,"step_mix":null,"users":5,"ai_per_day":0,"connectors":2,"polls_per_hour":12,"alert_days":90,"log_days":15,"audit_days":90,"mb_per_alert":0.08,"elasticsearch":true,"ha":"single","rtt_ms":0.0,"vcpu":8,"ram_gb":32,"sla_run_p95_s":60.0,"disk_floor_gb":500,"disk_mode":"guide"}},{"key":"recommended","description":"Guide recommendation (12 vCPU, 48 GB, 1 TB, SSD): 10 users, 200 alerts/hour, 6 connectors, Elasticsearch on.","inputs":{"alerts_per_day":4800,"incidents_per_day":0,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":12,"step_mix":null,"users":10,"ai_per_day":0,"connectors":6,"polls_per_hour":12,"alert_days":90,"log_days":15,"audit_days":90,"mb_per_alert":0.08,"elasticsearch":true,"ha":"single","rtt_ms":0.0,"vcpu":12,"ram_gb":48,"sla_run_p95_s":60.0,"disk_floor_gb":1024,"disk_mode":"guide"}},{"key":"large-ha","description":"Large HA pair: active-active, two nodes, 16 vCPU, 64 GB each, 1 TB floor, 40 ms RTT between them. Sized by the model above the guide recommendation.","inputs":{"alerts_per_day":24000,"incidents_per_day":0,"playbooks_per_day":null,"playbooks_per_alert":4,"steps_per_playbook":12,"step_mix":null,"users":20,"ai_per_day":0,"connectors":12,"polls_per_hour":12,"alert_days":180,"log_days":30,"audit_days":90,"mb_per_alert":0.08,"elasticsearch":true,"ha":"ha2","rtt_ms":40,"vcpu":16,"ram_gb":64,"sla_run_p95_s":60.0,"disk_floor_gb":1024,"disk_mode":"guide"}}],"bench":{"ramp":[{"label":"ui-ramp-baseline","date":"2026-12-12","client_hosts":1,"hold_minutes":3.0,"stopped":"p95 31147 ms above 2x the baseline 12564 ms","settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"10","uwsgi.sealab.processes":"4","php.max_children":"12","php.start_servers":"2","php.min_spare_servers":"1","php.max_spare_servers":"3","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"512MB","pg.max_connections":"100"},"levels":[{"users":10,"requests":192,"failed_sign_ins":0,"error_rate":0.0297,"p50_ms":4827,"p95_ms":12564,"sign_in_p50_ms":16697,"cpu_peak":92.0},{"users":25,"requests":256,"failed_sign_ins":0,"error_rate":0.0178,"p50_ms":11550,"p95_ms":31147,"sign_in_p50_ms":46329,"cpu_peak":100.0}]},{"label":"ui-ramp-split3","date":"2026-12-12","client_hosts":2,"hold_minutes":3.0,"stopped":"error rate 5.5% above 5%","settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":10,"requests":268,"failed_sign_ins":0,"error_rate":0.018,"p50_ms":3165,"p95_ms":11256,"sign_in_p50_ms":15126,"cpu_peak":96.0},{"users":25,"requests":360,"failed_sign_ins":1,"error_rate":0.0545,"p50_ms":5956,"p95_ms":13093,"sign_in_p50_ms":22100,"cpu_peak":99.0},{"users":50,"requests":376,"failed_sign_ins":16,"error_rate":0.0728,"p50_ms":9891,"p95_ms":23644,"sign_in_p50_ms":38199,"cpu_peak":99.0}]},{"label":"b15-rep","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":15,"requests":320,"failed_sign_ins":1,"error_rate":0.0119,"p50_ms":4049,"p95_ms":13611,"sign_in_p50_ms":12328,"cpu_peak":99.0}]},{"label":"exp-celery4","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"4,2","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":15,"requests":348,"failed_sign_ins":0,"error_rate":0.0193,"p50_ms":3772,"p95_ms":12719,"sign_in_p50_ms":17996,"cpu_peak":94.0}]},{"label":"exp-php12","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"12","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":15,"requests":280,"failed_sign_ins":0,"error_rate":0.0169,"p50_ms":4642,"p95_ms":17227,"sign_in_p50_ms":23618,"cpu_peak":100.0}]},{"label":"exp-php45","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"45","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":15,"requests":328,"failed_sign_ins":1,"error_rate":0.0233,"p50_ms":3988,"p95_ms":12330,"sign_in_p50_ms":12407,"cpu_peak":97.0}]},{"label":"exp-sealab10","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"10","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":15,"requests":288,"failed_sign_ins":0,"error_rate":0.0165,"p50_ms":5155,"p95_ms":16110,"sign_in_p50_ms":18882,"cpu_peak":78.0}]},{"label":"rerun-b20","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":20,"requests":264,"failed_sign_ins":0,"error_rate":0.0423,"p50_ms":5628,"p95_ms":33508,"sign_in_p50_ms":17795,"cpu_peak":98.0}]},{"label":"rerun-pg256","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"256MB","pg.max_connections":"200"},"levels":[{"users":15,"requests":256,"failed_sign_ins":1,"error_rate":0.0221,"p50_ms":5685,"p95_ms":15629,"sign_in_p50_ms":11026,"cpu_peak":59.0}]},{"label":"thr1","date":"2026-12-13","client_hosts":2,"hold_minutes":3.0,"stopped":"error rate 8.1% above 5%","settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":10,"requests":200,"failed_sign_ins":0,"error_rate":0.0381,"p50_ms":3282,"p95_ms":17111,"sign_in_p50_ms":12422,"cpu_peak":82.0},{"users":15,"requests":304,"failed_sign_ins":0,"error_rate":0.0439,"p50_ms":3575,"p95_ms":11568,"sign_in_p50_ms":18310,"cpu_peak":92.0},{"users":20,"requests":264,"failed_sign_ins":4,"error_rate":0.081,"p50_ms":4526,"p95_ms":14421,"sign_in_p50_ms":15291,"cpu_peak":93.0},{"users":25,"requests":304,"failed_sign_ins":2,"error_rate":0.0426,"p50_ms":5684,"p95_ms":39380,"sign_in_p50_ms":19741,"cpu_peak":93.0}]},{"label":"vcpu12","date":"2026-12-13","client_hosts":2,"hold_minutes":2.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":10,"requests":216,"failed_sign_ins":0,"error_rate":0.0088,"p50_ms":2306,"p95_ms":11089,"sign_in_p50_ms":14317,"cpu_peak":88.0},{"users":15,"requests":288,"failed_sign_ins":0,"error_rate":0.0066,"p50_ms":3086,"p95_ms":10778,"sign_in_p50_ms":29213,"cpu_peak":71.0},{"users":20,"requests":260,"failed_sign_ins":0,"error_rate":0.0357,"p50_ms":4352,"p95_ms":11233,"sign_in_p50_ms":20848,"cpu_peak":54.0}]},{"label":"vcpu4f","date":"2026-12-13","client_hosts":2,"hold_minutes":2.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":10,"requests":152,"failed_sign_ins":0,"error_rate":0.0062,"p50_ms":3979,"p95_ms":16830,"sign_in_p50_ms":12831,"cpu_peak":100.0},{"users":15,"requests":192,"failed_sign_ins":0,"error_rate":0.0,"p50_ms":6148,"p95_ms":14149,"sign_in_p50_ms":31339,"cpu_peak":100.0},{"users":20,"requests":200,"failed_sign_ins":1,"error_rate":0.0091,"p50_ms":7250,"p95_ms":15442,"sign_in_p50_ms":24509,"cpu_peak":100.0}]},{"label":"vcpu6-ramp","date":"2026-12-13","client_hosts":2,"hold_minutes":2.0,"stopped":null,"settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":10,"requests":204,"failed_sign_ins":0,"error_rate":0.0047,"p50_ms":2851,"p95_ms":11096,"sign_in_p50_ms":18389,"cpu_peak":73.0},{"users":15,"requests":204,"failed_sign_ins":0,"error_rate":0.0091,"p50_ms":4341,"p95_ms":12790,"sign_in_p50_ms":26304,"cpu_peak":73.0},{"users":20,"requests":292,"failed_sign_ins":0,"error_rate":0.016,"p50_ms":4072,"p95_ms":11777,"sign_in_p50_ms":17114,"cpu_peak":99.0}]},{"label":"vcpu8","date":"2026-12-13","client_hosts":2,"hold_minutes":2.0,"stopped":"p95 18645 ms above 2x the baseline 7016 ms","settings":{"celery.autoscale":"10,4","fsr_workflow.workers":"2","fsr_ai_celery.autoscale":"2,1","uwsgi.integrations.processes":"14","uwsgi.sealab.processes":"5","php.max_children":"29","php.start_servers":"4","php.min_spare_servers":"2","php.max_spare_servers":"6","tomcat.xmx":"1024M","tomcat.gc":"SerialGC","tomcat.ssl_max_threads":"50","pg.shared_buffers":"1024MB","pg.max_connections":"200"},"levels":[{"users":10,"requests":200,"failed_sign_ins":0,"error_rate":0.0,"p50_ms":4275,"p95_ms":7016,"sign_in_p50_ms":15611,"cpu_peak":75.0},{"users":15,"requests":268,"failed_sign_ins":0,"error_rate":0.0106,"p50_ms":3087,"p95_ms":7233,"sign_in_p50_ms":25578,"cpu_peak":89.0},{"users":20,"requests":252,"failed_sign_ins":0,"error_rate":0.0074,"p50_ms":4541,"p95_ms":18645,"sign_in_p50_ms":15137,"cpu_peak":100.0}]}],"netem":[{"label":"rtt0","rtt_ms":0,"steps":10,"seconds":[2.63,2.65,2.6]},{"label":"rtt30","rtt_ms":30,"steps":10,"seconds":[18.86,18.65,18.56]},{"label":"rtt60","rtt_ms":60,"steps":10,"seconds":[35.86,35.73,33.24]}]},"guide_url":"https://docs.fortinet.com/document/fortisoar/8.0.1/deployment-guide"};</script>
+<script>
+/*
+ * Port of tune_model.advanced() and of the settings table of tune_size.size().
+ * Pure: no DOM. Every figure keeps the value, basis and reason strings of the Python model, so the
+ * parity test (tests/unit/test_appliance_tune_html.py) can compare the two field by field.
+ *
+ * calc(inputs, coeffs) -> result. coeffs = {data: {...}, size: {...}, t: {"data.NAME": "f"|"i"}}.
+ * "data" holds tune_size_data constants, "size" holds the tune_size constants the settings use.
+ * "t" keeps int/float so that Python's str() of a float (2.0) is reproduced in the reason strings.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.TuneCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // Python-style formatting helpers.
+  function fmt(x, d) {
+    if (x === Infinity) return "inf";
+    if (x === -Infinity) return "-inf";
+    if (x !== x) return "nan";
+    return x.toFixed(d);
+  }
+  function pct(x, d) {
+    return fmt(x * 100, d) + "%";
+  }
+  function signedPct(x, d) {
+    var s = fmt(x * 100, d);
+    return (x >= 0 && s.charAt(0) !== "-" ? "+" : "") + s + "%";
+  }
+  // Python's :g for the values used here.
+  function gfmt(x) {
+    return String(Number(x.toPrecision(6)));
+  }
+  // Python's str() of a number that was an int or a float in tune_size_data.
+  function pv(C, ns, name) {
+    var v = C[ns][name];
+    var t = C.t[ns + "." + name];
+    return t === "f" && Number.isInteger(v) ? v.toFixed(1) : String(v);
+  }
+
+  function ramStep(gb) {
+    var steps = [8, 12, 16, 24, 32, 48, 64, 96, 128];
+    for (var i = 0; i < steps.length; i++) {
+      if (gb <= steps[i]) return steps[i];
+    }
+    return Math.ceil(gb / 32) * 32;
+  }
+  function evenUp(x, floor) {
+    var n = Math.max(floor, Math.ceil(x));
+    return n + (n % 2);
+  }
+  // Mirrors tune_size_data.ui_supported_users: the measured analyst planning limit for a box.
+  function uiSupportedUsers(vcpu, D) {
+    return vcpu >= 8 ? D.UI_SUPPORTED_USERS_STANDARD : D.UI_SUPPORTED_USERS_6VCPU;
+  }
+
+  // Mirrors tune_model.standard_floor: on a standard box never below the stock install; above it only
+  // with a measured basis.
+  function settingNumbers(v) {
+    var out = [];
+    var parts = String(v).split(",");
+    for (var i = 0; i < parts.length; i++) {
+      var m = /^\s*(\d+(?:\.\d+)?)\s*(GB|MB|M|G)?\s*$/i.exec(parts[i]);
+      if (!m) return null;
+      var n = parseFloat(m[1]);
+      var u = (m[2] || "").toUpperCase();
+      out.push(u === "G" || u === "GB" ? n * 1024 : n);
+    }
+    return out;
+  }
+  function atLeast(value, floor) {
+    var a = settingNumbers(value), b = settingNumbers(floor);
+    if (!a || !b || a.length !== b.length) return String(value) === String(floor);
+    for (var i = 0; i < a.length; i++) if (a[i] < b[i]) return false;
+    return true;
+  }
+  function standardFloor(settings, ramGb, D) {
+    var out = {};
+    Object.keys(settings).forEach(function (k) {
+      var it = settings[k];
+      var stock = D.STANDARD_STOCK_SETTINGS[k];
+      if (k === "pg.shared_buffers") stock = Math.trunc(ramGb * D.PG_SHARED_BUFFERS_MB_PER_GB) + "MB";
+      if (stock === undefined) out[k] = it;
+      else if (it.basis === "measured" && atLeast(it.value, stock) && String(it.value) !== stock) out[k] = it;
+      else out[k] = { value: stock, basis: "stock", reason: "stock standard-install value (read on the 8 vCPU bench box); never lowered" };
+    });
+    return out;
+  }
+
+  function median(xs) {
+    xs = xs.slice().sort(function (x, y) { return x - y; });
+    var n = xs.length;
+    return n % 2 ? xs[(n - 1) / 2] : (xs[n / 2 - 1] + xs[n / 2]) / 2;
+  }
+
+  // Mirrors tune_size_data.ui_standard_page_s: [p50 s, p95 s, source].
+  function uiStandardPageS(D, users) {
+    var pts = D.UI_STANDARD_PAGE_LEVELS.map(function (lvl) {
+      var rows = [];
+      Object.keys(D.UI_STANDARD_LEVELS).forEach(function (v) {
+        var r = D.UI_STANDARD_LEVELS[v][lvl];
+        if (r) rows.push(r);
+      });
+      return [lvl, median(rows.map(function (r) { return r[0]; })), median(rows.map(function (r) { return r[1]; })), rows.length];
+    });
+    var first = pts[0], last = pts[pts.length - 1];
+    if (users <= first[0]) return [first[1], first[2], first[0] + " analysts (median of " + first[3] + " sizes)"];
+    for (var i = 1; i < pts.length; i++) {
+      if (users <= pts[i][0]) {
+        var p = pts[i - 1], q = pts[i], f = (users - p[0]) / (q[0] - p[0]);
+        return [p[1] + f * (q[1] - p[1]), p[2] + f * (q[2] - p[2]), "between " + p[0] + " and " + q[0] + " analysts"];
+      }
+    }
+    return [last[1], last[2], last[0] + " analysts (median of " + last[3] + " sizes)"];
+  }
+
+  function item(value, basis, reason) {
+    return { value: value, basis: basis, reason: reason };
+  }
+  // tune_size.Item order: value, reason, basis.
+  function sitem(value, reason, basis) {
+    return { value: value, basis: basis, reason: reason };
+  }
+
+  // tune_size.size(): the settings table. Returns {vcpu, ram_gb, settings, warnings}.
+  function sizeSettings(w, C) {
+    var S = C.size;
+    var warnings = [];
+    var runsPerHour = w.alertsPerHour * w.playbooksPerAlert;
+    var runsPerDay = runsPerHour * 24;
+    var busy = (runsPerHour / 3600) * w.playbookSeconds;
+
+    var celeryMax = Math.max(4, Math.ceil(busy * S.CELERY_HEADROOM));
+    var celeryMin = Math.max(2, Math.ceil(celeryMax / 3));
+    var integrations = Math.max(4, celeryMax);
+    var sealab = Math.min(14, Math.max(4, Math.ceil(celeryMax / 2)));
+    var phpMax = Math.max(12, w.users + 4);
+
+    var vcpuRaw = S.VCPU_BASE + busy * S.VCPU_PER_BUSY_WORKER + w.users * S.VCPU_PER_USER;
+    // A standard install is never below the 8.0.1 guide minimum; the computed need is in the reason text.
+    var vcpu = Math.max(S.GUIDE_MIN_VCPU, evenUp(vcpuRaw, 4));
+
+    var used =
+      S.USED_MB_AT_SMALL +
+      (celeryMax - 10) * S.CELERY_WORKER_MB +
+      (integrations - 10) * S.INTEGRATIONS_PROC_MB +
+      w.users * S.USER_MB +
+      (w.elasticsearch ? S.ES_MB : 0);
+    var ramGb = Math.max(S.GUIDE_MIN_RAM_GB, Math.max(12, ramStep((used * S.MEMORY_HEADROOM) / 1024)));
+
+    if (runsPerDay > 150000) {
+      warnings.push("Above 150,000 playbook runs/day the guide sizes an HA cluster; one node is outside what was measured.");
+    }
+    var measuredRange = w.alertsPerHour <= 100 && w.users <= 10 && w.playbooksPerAlert <= 4;
+    if (!measuredRange) {
+      warnings.push("Workload is outside the measured range (100 alerts/hour, 4 playbooks each, 10 users).");
+    }
+    if (w.users > 10) {
+      warnings.push("Above 10 users the bench saw p95 page times over 30 s at 6 vCPU; confirm with tune bench.");
+    }
+    if (!w.elasticsearch) {
+      warnings.push("Elasticsearch off: global search and the FortiAI org-context knowledge base do not work.");
+    }
+
+    var sharedBuffers, xmx, gc;
+    if (ramGb <= 16) {
+      sharedBuffers = "1024MB";
+      xmx = "1024M";
+      gc = "SerialGC";
+    } else if (ramGb <= 32) {
+      sharedBuffers = "2GB";
+      xmx = "2048M";
+      gc = "ParallelGC";
+    } else {
+      sharedBuffers = "4GB";
+      xmx = "4096M";
+      gc = "ParallelGC";
+    }
+    var conns = celeryMax + integrations + sealab + phpMax + 20;
+    var maxConnections = Math.min(300, Math.max(200, Math.ceil(conns / 100) * 100));
+    var workflowWorkers = vcpu <= 6 ? 2 : vcpu <= 8 ? 4 : 8;
+    var bPool = celeryMax <= 10 ? "measured" : "extrapolated";
+    var smallVcpu = vcpu <= 6 ? "measured" : "extrapolated";
+    var smallRam = ramGb <= 16 ? "measured" : "fortinet";
+
+    var settings = {
+      "celery.autoscale": sitem(
+        celeryMax + "," + celeryMin,
+        fmt(busy, 1) + " busy playbook workers on average x" + gfmt(S.CELERY_HEADROOM) + " head-room",
+        bPool
+      ),
+      "uwsgi.integrations.processes": sitem(
+        String(integrations),
+        "one connector process per celery worker (4 queued every call)",
+        bPool
+      ),
+      "uwsgi.sealab.processes": sitem(String(sealab), "half the celery pool, 4 to 14", bPool),
+      "fsr_workflow.workers": sitem(String(workflowWorkers), vcpu + " vCPU", smallVcpu),
+      "fsr_ai_celery.autoscale": sitem(
+        vcpu <= 8 ? "2,1" : "3,2",
+        "one AI investigation at a time on small boxes",
+        "measured"
+      ),
+      "php.max_children": sitem(
+        String(phpMax),
+        w.users + " users + 4 for API and playbook calls; 12 hit the cap at 10 users",
+        w.users <= 10 ? "measured" : "extrapolated"
+      ),
+      "php.start_servers": sitem(phpMax <= 16 ? "2" : "4", "idle children are reaped", "measured"),
+      "php.min_spare_servers": sitem(phpMax <= 16 ? "1" : "2", "with the pool size", "measured"),
+      "php.max_spare_servers": sitem(phpMax <= 16 ? "3" : "6", "with the pool size", "measured"),
+      "tomcat.xmx": sitem(xmx, ramGb + " GB RAM", smallRam),
+      "tomcat.gc": sitem(gc, ramGb + " GB RAM", smallRam),
+      "tomcat.ssl_max_threads": sitem(
+        String(Math.min(150, Math.max(50, w.users * 4))),
+        "4 per user, 50 to 150",
+        "extrapolated"
+      ),
+      "pg.shared_buffers": sitem(sharedBuffers, ramGb + " GB RAM", smallRam),
+      "pg.max_connections": sitem(String(maxConnections), conns + " pooled clients + 20", "measured"),
+    };
+    return { vcpu: vcpu, ramGb: ramGb, settings: settings, warnings: warnings };
+  }
+
+  // Advanced.runs_per_day: the explicit runs per day, else runs per alert (default 4) x alerts.
+  function runsPerDay(a) {
+    if (a.playbooks_per_day !== null && a.playbooks_per_day !== undefined) return a.playbooks_per_day;
+    var per = a.playbooks_per_alert !== null && a.playbooks_per_alert !== undefined ? a.playbooks_per_alert : 4;
+    return a.alerts_per_day * per;
+  }
+
+  // tune_model._largest_load: the CPU load that dominates, in words.
+  function largestLoad(parts) {
+    var total = 0, name = null;
+    Object.keys(parts).forEach(function (k) {
+      total += parts[k];
+      if (name === null || parts[k] > parts[name]) name = k;
+    });
+    return "mostly " + name + " (" + pct(parts[name] / (total || 1), 0) + " of the CPU)";
+  }
+
+  function farShare(ha, C) {
+    return { single: 0, ha2: 0.5, ha3: C.data.FAR_NODE_SHARE_THREE_NODES }[ha];
+  }
+
+  function validate(a) {
+    var mins = Math.min(a.alerts_per_day, a.users, a.steps_per_playbook, a.connectors, a.vcpu, a.ram_gb);
+    if (mins < 0) throw new Error("workload values must not be negative");
+    if (["single", "ha2", "ha3"].indexOf(a.ha) < 0) throw new Error("ha must be single, ha2 or ha3");
+  }
+
+  // tune_model.advanced(a). a: the Advanced fields; C: coefficients.
+  function calc(a, C) {
+    validate(a);
+    var D = C.data;
+    var warnings = [];
+    var runs = runsPerDay(a);
+
+    // Workflow load (Little's law) and CPU. Per-run CPU is measured (base per run plus per persisted step).
+    var runsS = runs / 86400;
+    var nearRunS = a.steps_per_playbook * D.NEAR_SECONDS_PER_STEP;
+    var busy = runsS * nearRunS;
+    var standard = a.vcpu >= D.STANDARD_MIN_VCPU;
+    var perRun = standard
+      ? D.STANDARD_RUN_CPU_SCALE *
+        (D.VCPU_SECONDS_PER_RUN_STANDARD - D.VCPU_SECONDS_PER_ALERT + a.steps_per_playbook * D.VCPU_SECONDS_PER_STEP_STANDARD)
+      : a.steps_per_playbook * D.VCPU_SECONDS_PER_STEP;
+    var runCpu = runsS * perRun;
+    var runBasis = standard
+      ? "per-step cost x " + pv(C, "data", "STANDARD_RUN_CPU_SCALE") +
+        " (the per-run margin: 8.45 vCPU-s for the 12-step playbook once the box's fixed active work is counted apart), bench, standard install"
+      : pv(C, "data", "VCPU_SECONDS_PER_STEP") + " vCPU-s per step, bench, small profile";
+    var aiCpu = (a.ai_per_day / 86400) * D.VCPU_SECONDS_PER_AI_INVESTIGATION;
+    var pollCpu = ((a.connectors * a.polls_per_hour) / 3600) * D.VCPU_SECONDS_PER_POLL;
+    var alertCpu = standard ? (a.alerts_per_day / 86400) * D.VCPU_SECONDS_PER_ALERT_STANDARD : 0;
+    var parts = {
+      // Standard: idle plus the fixed work of a box serving anything, counted once.
+      "background": standard
+        ? D.VCPU_BASE_STANDARD + (a.users > 0 || a.alerts_per_day > 0 || runs > 0 ? D.VCPU_ACTIVE_STANDARD : 0)
+        : D.VCPU_BASE,
+      "playbooks": runCpu,
+      // Each load measured on its own and summed (standard install: VCPU_PER_ANALYST_STANDARD).
+      "analysts": !standard ? a.users * D.VCPU_PER_USER
+        : Math.min(a.users, uiSupportedUsers(a.vcpu, D)) * D.VCPU_PER_ANALYST_STANDARD,
+      "alert ingestion": alertCpu,
+      "connector polling": pollCpu,
+      "AI": aiCpu
+    };
+    var demand = 0;
+    Object.keys(parts).forEach(function (k) { demand += parts[k]; });
+    var cpuUtil = demand / a.vcpu;
+    var cpu = item(
+      fmt(demand, 1) + " of " + a.vcpu + " vCPU (" + pct(cpuUtil, 0) + "), " + largestLoad(parts),
+      "measured",
+      "base " + (standard ? fmt(parts["background"], 2) + " (idle + the active box's fixed work)" : pv(C, "data", "VCPU_BASE")) + " + runs " + fmt(runCpu, 2) + " (" +
+        runBasis + ") " +
+        (standard ? "+ alerts " + fmt(alertCpu, 2) + " (" + pv(C, "data", "VCPU_SECONDS_PER_ALERT_STANDARD") +
+            " vCPU-s each, bench) + analysts " + fmt(parts["analysts"], 2) + " (" +
+            pv(C, "data", "VCPU_PER_ANALYST_STANDARD") + " x up to " + uiSupportedUsers(a.vcpu, D) + " analysts, bench, 8 vCPU) "
+          : "+ alerts 0 + " + a.users + " users x " + pv(C, "data", "VCPU_PER_USER") + " (bench) ") +
+        "+ AI " + fmt(aiCpu, 2) + " (model) + polls " + fmt(pollCpu, 2) + " (bench runs); average over the day, " +
+        "no peak-hour factor (none was measured)"
+    );
+
+    // RAM: measured base plus users and the celery and integrations pools.
+    var celeryMax = Math.max(4, Math.ceil(busy * D.CELERY_HEADROOM));
+    var integrations = Math.max(10, celeryMax);
+    var usedMb =
+      D.USED_MB_AT_SMALL +
+      (celeryMax - 10) * D.CELERY_WORKER_MB +
+      (integrations - 10) * D.INTEGRATIONS_PROC_MB +
+      a.users * D.USER_MB +
+      (a.elasticsearch ? C.size.ES_MB : 0);
+    var ramNeed = (usedMb * D.MEMORY_HEADROOM) / 1024;
+    var ramFit = Math.max(12, ramStep(ramNeed));
+    var ramUtil = usedMb / (a.ram_gb * 1024);
+    var ram = item(
+      fmt(usedMb / 1024, 1) + " GB used of " + a.ram_gb + " GB (" + pct(ramUtil, 0) + "); needs " + ramFit + " GB",
+      "measured",
+      pv(C, "data", "USED_MB_AT_SMALL") + " MB at the small profile (bench) + pools and users; x" +
+        pv(C, "data", "MEMORY_HEADROOM") + " head-room"
+    );
+
+    // Disk: retention of alerts, incidents (two alert-sizes each), run logs and audit rows.
+    var alertsGb = (a.alerts_per_day * a.alert_days * a.mb_per_alert) / 1024;
+    var incidentsGb = (a.incidents_per_day * a.alert_days * a.mb_per_alert * 2) / 1024;
+    var logsGb = (runs * a.log_days * D.RUN_LOG_KB) / 1024 / 1024;
+    var auditGb = (D.AUDIT_GB_PER_WEEK_AT_5040_ALERTS_DAY * a.alerts_per_day) / 5040 * a.audit_days / 7;
+    // Guide partition layout sets the floor: fixed partitions and Elasticsearch are the guide's, pgsql
+    // takes the rest of the disk (the guide: the database needs the most volume).
+    var dbNeedGb = Math.ceil((alertsGb + incidentsGb + logsGb + auditGb) * D.DISK_HEADROOM);
+    var fixedGb = 0;
+    Object.keys(D.GUIDE_FIXED_PARTITIONS_GB).forEach(function (k) {
+      fixedGb += D.GUIDE_FIXED_PARTITIONS_GB[k];
+    });
+    var esNeedGb = Math.ceil(dbNeedGb * D.ES_TO_PGSQL_RATIO);
+    var esGb = a.elasticsearch ? Math.max(D.GUIDE_ES_PARTITION_GB, esNeedGb) : 0;
+    var pgGb = Math.ceil(Math.max(dbNeedGb, a.disk_floor_gb - fixedGb - esGb));
+    var diskTotal = Math.ceil(fixedGb + esGb + pgGb);
+    var diskWhy;
+    if (diskTotal <= a.disk_floor_gb && dbNeedGb <= a.disk_floor_gb - fixedGb - esGb) {
+      diskWhy = "guide floor " + a.disk_floor_gb + " GB; pgsql takes the rest";
+    } else {
+      diskWhy = "workload needs more than the " + a.disk_floor_gb + " GB floor; partitions grown";
+    }
+    var disk = item(
+      diskTotal + " GB",
+      "docs",
+      "fixed partitions " + gfmt(fixedGb) + " + ES " + esGb + " + pgsql " + pgGb + " (" + diskWhy + ")"
+    );
+    var partitions = {
+      "fixed (guide table)": item(
+        gfmt(fixedGb) + " GB",
+        "docs",
+        "/, /boot, /tmp, /opt, /var, rabbitmq, /var/log, audit, coredump, /home"
+      ),
+      "/var/lib/pgsql": item(
+        pgGb + " GB",
+        "model",
+        "alerts " + fmt(alertsGb, 0) + " + incidents " + fmt(incidentsGb, 0) + " + logs " + fmt(logsGb, 1) +
+          " + audit " + fmt(auditGb, 0) + " GB x" + pv(C, "data", "DISK_HEADROOM") +
+          "; guide table lists 1000 GB"
+      ),
+      "/var/lib/elasticsearch": a.elasticsearch
+        ? item(
+            esGb + " GB",
+            "docs",
+            "guide table 150 GB, or the index size (" + esNeedGb + " GB, ratio " +
+              gfmt(D.ES_TO_PGSQL_RATIO) + " to pgsql)"
+          )
+        : item("0 (off)", "docs", "global search off"),
+    };
+
+    // Growth per month while the retention fills, and the steady state.
+    var growthGbMonth =
+      (a.alerts_per_day * 30 * a.mb_per_alert) / 1024 +
+      (a.incidents_per_day * 30 * a.mb_per_alert * 2) / 1024 +
+      (runs * 30 * D.RUN_LOG_KB) / 1024 / 1024;
+    var steadyDbGb = alertsGb + incidentsGb + logsGb + auditGb;
+    var growth = item(
+      fmt(growthGbMonth, 1) + " GB/month (" + fmt(steadyDbGb, 0) + " GB at steady state)",
+      "model",
+      "alerts, incidents, run logs and audit rows per day x 30; steady state = retention window"
+    );
+    // Lab disk mode: measured use plus growth over retention, floored at the Lab size's disk. No guide
+    // partitions and no headroom. Same rule as tune_model.advanced (disk_mode "lab").
+    if (a.disk_mode === "lab") {
+      var labGb = Math.max(Math.ceil(labDiskGb(a, C)), D.LAB_DISK_GB);
+      fixedGb = 0;
+      esGb = 0;
+      pgGb = labGb;
+      diskTotal = labGb;
+      disk = item(
+        labGb + " GB",
+        "model",
+        "lab: measured use " + D.LAB_CURRENT_USE_GB + " GB + growth over retention, floor " + D.LAB_DISK_GB + " GB"
+      );
+      partitions = {
+        "lab disk (measured use + growth)": item(
+          labGb + " GB",
+          "model",
+          "measured use " + D.LAB_CURRENT_USE_GB + " GB; growth = alerts, incidents and logs over retention"
+        )
+      };
+    }
+    var monthsToFill = growthGbMonth ? pgGb / growthGbMonth : Infinity;
+
+    var p50UiMs, p50Ui, p95Ui, uiBasis;
+    if (a.vcpu >= D.STANDARD_MIN_VCPU) {
+      // Standard install: measured at 8 to 32 vCPU with 15 to 45 s think time (UI_STANDARD_LEVELS).
+      var pg = uiStandardPageS(D, a.users);
+      p50UiMs = pg[0] * 1000;
+      var lvls = D.UI_STANDARD_PAGE_LEVELS;
+      uiBasis = a.users <= lvls[lvls.length - 1] ? "measured" : "model";
+      var why = "measured standard install, 8 to 32 vCPU, " + pg[2] + "; flat across vCPU";
+      p50Ui = item(fmt(pg[0], 1) + " s", uiBasis, why);
+      p95Ui = item(fmt(pg[1], 1) + " s", uiBasis, why);
+    } else {
+      // Small profile: joint fit over 4, 6, 8 and 12 vCPU at 10, 15 and 20 users (bench:vcpu-scaling-*).
+      p50UiMs = (D.UI_P50_BASE_MS + D.UI_P50_PER_USER_MS * a.users) * Math.pow(D.UI_VCPU_REF / a.vcpu, D.UI_VCPU_EXPONENT);
+      uiBasis = a.vcpu >= 4 && a.vcpu <= 12 && a.users >= 10 && a.users <= 20 ? "measured" : "model";
+      p50Ui = item(
+        fmt(p50UiMs / 1000, 1) + " s",
+        uiBasis,
+        "fit: (" + D.UI_P50_BASE_MS + " + " + D.UI_P50_PER_USER_MS + " x users) x (6 / vCPU)^" +
+          D.UI_VCPU_EXPONENT + "; RMSE " + fmt(D.UI_P50_RMSE_MS / 1000, 2) +
+          " s; measured at 4 to 12 vCPU, 10 to 20 users"
+      );
+      p95Ui = item(
+        fmt((p50UiMs * D.UI_P95_OVER_P50) / 1000, 1) + " s",
+        uiBasis,
+        "p50 x " + D.UI_P95_OVER_P50 + " (median p95/p50 of the vCPU-scaling level means, range 1.6 to 4.8)"
+      );
+    }
+    var farExtraS = (a.steps_per_playbook * D.ROUND_TRIPS_PER_STEP * a.rtt_ms) / 1000;
+    var share = farShare(a.ha, C);
+    var p50Run, p95RunS;
+    if (share && a.rtt_ms) {
+      var farRunS = nearRunS + farExtraS;
+      p50Run = item(
+        fmt(nearRunS, 1) + " s near; " + fmt(farRunS, 1) + " s far",
+        "docs",
+        "near " + D.NEAR_SECONDS_PER_STEP + " s/step (bench); far + steps x " + D.ROUND_TRIPS_PER_STEP +
+          " round trips x RTT (linear, measured)"
+      );
+      p95RunS = farRunS;
+    } else {
+      p50Run = item(fmt(nearRunS, 1) + " s", "measured", D.NEAR_SECONDS_PER_STEP + " s per step (bench, near node)");
+      p95RunS = nearRunS;
+    }
+    var p95Run = item(
+      fmt(p95RunS, 1) + " s",
+      "docs",
+      "far node value when a far share exists; else near"
+    );
+
+    // Headroom and the binding constraint.
+    // The user limit is flat within each measured range (4-12 vCPU small profile, 8-16 standard install).
+    var uiLimit = uiSupportedUsers(a.vcpu, D);
+    var uiUtil = uiLimit ? a.users / uiLimit : Infinity;
+    var utils = {};
+    utils["CPU"] = cpuUtil / D.CPU_TARGET_UTILISATION;
+    utils["RAM"] = ramUtil / D.RAM_TARGET_UTILISATION;
+    utils["UI users (5% error rule)"] = uiUtil;
+    utils["run latency (p95 vs SLA)"] = p95RunS / a.sla_run_p95_s;
+    var bindingKey = null;
+    Object.keys(utils).forEach(function (k) {
+      if (bindingKey === null || utils[k] > utils[bindingKey]) bindingKey = k;
+    });
+    var binding = bindingKey + " (" + pct(utils[bindingKey], 0) + " of its target limit)";
+
+    var headroom = {
+      CPU: item(
+        signedPct(1 - cpuUtil / D.CPU_TARGET_UTILISATION, 0) + " to the " + pct(D.CPU_TARGET_UTILISATION, 0) +
+          " target",
+        "model",
+        "CPU limit"
+      ),
+      RAM: item(fmt(a.ram_gb - usedMb / 1024, 1) + " GB free", "measured", "RAM at the bench figure"),
+      "UI users": item(
+        fmt(uiLimit, 0) + " users supported (" + a.users + " now)",
+        a.vcpu >= 4 && a.vcpu <= 32 ? "measured" : "model",
+        standard
+          ? D.UI_SUPPORTED_USERS_STANDARD + " planning limit, standard install (flat across 8 to 32 vCPU: " +
+              "php-fpm and PostgreSQL bind first)"
+          : "15 planning limit, small profile (flat across 4 to 12 vCPU)"
+      ),
+      "DB partition fill": item(
+        fmt(monthsToFill, 0) + " months to fill at this growth",
+        "model",
+        "pgsql partition over monthly growth"
+      ),
+    };
+
+    if (demand / a.vcpu > 1) {
+      warnings.push("CPU demand exceeds the vCPU count: the box is saturated.");
+    }
+    if (a.users > 15 && a.vcpu <= 6) {
+      warnings.push("Above 15 users at 6 vCPU the bench failed the 5% error rule.");
+    }
+    if (a.users > D.UI_SUPPORTED_USERS_STANDARD && standard) {
+      warnings.push(
+        "Above " + D.UI_SUPPORTED_USERS_STANDARD + " analysts more vCPU does not help on the standard tunables " +
+          "(8 to 32 vCPU measured the same, and 48 or 64 php-fpm workers did worse): add nodes, not cores."
+      );
+    }
+    if (a.rtt_ms && share === 0) {
+      warnings.push("RTT is set but the box is single-node: it has no far node, so RTT does not apply.");
+    }
+    if (!a.elasticsearch) {
+      warnings.push("Elasticsearch off: global search and the FortiAI knowledge base are off.");
+    }
+    if (ramFit > a.ram_gb) {
+      warnings.push("RAM " + a.ram_gb + " GB is below the " + ramFit + " GB this workload needs.");
+    }
+    if (a.vcpu < D.GUIDE_MIN_VCPU || a.ram_gb < D.GUIDE_MIN_RAM_GB || a.disk_floor_gb < D.GUIDE_MIN_DISK_GB) {
+      warnings.push(
+        "Below the FortiSOAR 8.0.1 guide minimum (" + D.GUIDE_MIN_VCPU + " vCPU, " + D.GUIDE_MIN_RAM_GB +
+          " GB RAM, " + D.GUIDE_MIN_DISK_GB + " GB disk): the guide lists masked Elasticsearch data, restricted " +
+          "audit logs and failing services. Lab and small-profile use only."
+      );
+    }
+
+    // Settings: tune_size.size() on the same workload.
+    var alertsPerHour = a.alerts_per_day / 24;
+    var playbooksPerAlert = a.alerts_per_day ? runs / a.alerts_per_day : 4;
+    var base = sizeSettings(
+      {
+        alertsPerHour: alertsPerHour,
+        playbooksPerAlert: playbooksPerAlert,
+        users: a.users,
+        playbookSeconds: nearRunS,
+        elasticsearch: a.elasticsearch,
+      },
+      C
+    );
+    // The advanced model already states these; the size() base repeats them with its own inputs.
+    var dup = function (w) {
+      if (standard && (w.indexOf("Workload is outside") === 0 || w.indexOf("Above 10 users") === 0)) return true;
+      return w.indexOf("Elasticsearch off") === 0 || w.indexOf("RAM ") === 0 || w.indexOf("Fortinet") >= 0;
+    };
+    if (standard) {
+      var perHour = a.alerts_per_day / 24;
+      if (perHour > D.MEASURED_ALERTS_PER_HOUR_STANDARD) {
+        warnings.push(num0(perHour) + " alerts an hour is above the " + num0(D.MEASURED_ALERTS_PER_HOUR_STANDARD) +
+          " an hour measured; the CPU figure is extrapolated.");
+      }
+      var runsHour = perHour * a.playbooks_per_alert;
+      if (a.users > D.COMBINED_MEASURED_ANALYSTS && runsHour >= D.COMBINED_MEASURED_ALERTS_PER_HOUR) {
+        warnings.push(a.users + " analysts with " + num0(runsHour) + " playbook runs an hour is beyond the measured combination (" +
+          D.COMBINED_MEASURED_ANALYSTS + " analysts with " + num0(D.COMBINED_MEASURED_ALERTS_PER_HOUR) +
+          " runs an hour on 8 vCPU reached 5% errors); confirm with tune bench.");
+      }
+    }
+    warnings = warnings.concat(base.warnings.filter(function (w) { return !dup(w); }));
+
+    var numbers = {
+      demand: demand,
+      cpuUtil: cpuUtil,
+      usedMb: usedMb,
+      ramFit: ramFit,
+      ramUtil: ramUtil,
+      diskTotal: diskTotal,
+      dbGb: pgGb,
+      p50UiMs: p50UiMs,
+      nearRunS: nearRunS,
+      p95RunS: p95RunS,
+      monthsToFill: monthsToFill,
+      growthGbMonth: growthGbMonth,
+      uiLimit: uiLimit,
+    };
+    return {
+      cpu: cpu,
+      ram: ram,
+      disk: disk,
+      growth: growth,
+      partitions: partitions,
+      p50Ui: p50Ui,
+      p95Ui: p95Ui,
+      p50Run: p50Run,
+      p95Run: p95Run,
+      headroom: headroom,
+      binding: binding,
+      bindingKey: bindingKey,
+      utils: utils,
+      settings: a.vcpu >= D.STANDARD_MIN_VCPU ? standardFloor(base.settings, a.ram_gb, D) : base.settings,
+      warnings: warnings,
+      numbers: numbers,
+    };
+  }
+  function num0(x) { return Math.round(x).toLocaleString("en-US"); }
+
+  // Smallest box (vCPU first, then RAM) that keeps every limit within target and fits the RAM need.
+  // Disk is not a model input: the disk needed is returned for the box disk to be set to.
+  function fits(r, v, g) {
+    var keys = ["CPU", "RAM", "run latency (p95 vs SLA)"];
+    // More cores do not add analysts on the standard install: the analyst limit decides the box only below it.
+    if (v < r.stdMin) keys.push("UI users (5% error rule)");
+    for (var i = 0; i < keys.length; i++) if (r.utils[keys[i]] > 1) return false;
+    return r.numbers.ramFit <= g;
+  }
+  function recommend(a, C) {
+    var L = C.data.BOX_LADDER;
+    for (var i = 0; i < L.length; i++) {
+      var r = calc(Object.assign({}, a, { vcpu: L[i][0], ram_gb: L[i][1] }), C);
+      r.stdMin = C.data.STANDARD_MIN_VCPU;
+      r.a = a;
+      r.D = C.data;
+      if (fits(r, L[i][0], L[i][1])) return { vcpu: L[i][0], ram_gb: L[i][1], disk_gb: r.numbers.diskTotal, result: r };
+    }
+    return null;
+  }
+  // Mirrors tune_model.why_above: what a box at floor cannot hold, each with its number.
+  function whyAbove(a, C, floor) {
+    var D = C.data;
+    var r = calc(Object.assign({}, a, { vcpu: floor.vcpu, ram_gb: floor.ram_gb }), C);
+    var n = r.numbers, u = r.utils, out = [];
+    if (u["CPU"] > 1) {
+      out.push("CPU: the workload needs " + n.demand.toFixed(1) + " vCPU on average; " + floor.vcpu + " vCPU at the " +
+        Math.round(D.CPU_TARGET_UTILISATION * 100) + "% target gives " + (floor.vcpu * D.CPU_TARGET_UTILISATION).toFixed(1));
+    }
+    if (u["RAM"] > 1 || n.ramFit > floor.ram_gb) out.push("RAM: needs " + n.ramFit + " GB; the box has " + floor.ram_gb + " GB");
+    if (u["run latency (p95 vs SLA)"] > 1) {
+      out.push("playbook p95 " + n.p95RunS.toFixed(0) + " s is over the " + a.sla_run_p95_s.toFixed(0) + " s target");
+    }
+    if (floor.vcpu < D.STANDARD_MIN_VCPU && u["UI users (5% error rule)"] > 1) {
+      out.push("analysts: " + a.users + " is over the " + uiSupportedUsers(floor.vcpu, D) + " measured on this box");
+    }
+    return out;
+  }
+
+  // Lab disk: the measured use of a lab box plus growth over retention (alerts and playbook logs), with no
+  // guide partitions and no headroom. Floored by the caller at the Lab size's disk.
+  function labDiskGb(a, C) {
+    var runs = runsPerDay(a);
+    var mb = a.alerts_per_day * C.data.MB_PER_ALERT * a.alert_days +
+      (a.incidents_per_day || 0) * 2 * C.data.MB_PER_ALERT * a.alert_days +
+      runs * C.data.RUN_LOG_KB * a.log_days / 1024;
+    return C.data.LAB_CURRENT_USE_GB + mb / 1024;
+  }
+
+  // Reasons one box cannot serve this workload, from the measured envelope E = {analysts, alerts_per_hour}.
+  // Empty when the workload is inside what the bench measured on one box.
+  function envelopeReasons(a, E) {
+    var out = [];
+    if (a.users > E.analysts) {
+      out.push(a.users + " analysts is more than the " + E.analysts + " measured on one box");
+    }
+    var perHour = a.alerts_per_day / 24;
+    if (perHour > E.alerts_per_hour) {
+      out.push(Math.round(perHour) + " alerts an hour is above the " + E.alerts_per_hour +
+        " an hour measured on one box (3 steps)");
+    }
+    return out;
+  }
+
+  // The box the answer recommends: the smallest that keeps every limit within target (recommend), never
+  // below floor = {vcpu, ram_gb, disk_gb, disk_model}. When no box fits, the fallback box (the largest
+  // size) is returned with beyond = true. Production passes the guide minimum with disk_model
+  // true: disk is at least what the guide model needs. Lab or demo passes disk_model false: disk is
+  // max(lab disk from measured use and growth, the Lab size's disk). need_gb is the guide model's figure.
+  function chooseBox(a, C, floor, fallback) {
+    var rec = recommend(a, C);
+    var need = calc(Object.assign({}, a, { disk_floor_gb: 0 }), C).numbers.diskTotal;
+    var why = whyAbove(a, C, floor);
+    if (!rec) {
+      return { vcpu: fallback.vcpu, ram_gb: fallback.ram_gb, disk_gb: fallback.disk_gb, need_gb: need,
+        floored: false, beyond: true, why: why };
+    }
+    var vcpu = Math.max(rec.vcpu, floor.vcpu);
+    var ram = Math.max(rec.ram_gb, floor.ram_gb);
+    var disk = floor.disk_model
+      ? Math.max(need, floor.disk_gb)
+      : Math.max(Math.ceil(labDiskGb(a, C)), floor.disk_gb);
+    return {
+      vcpu: vcpu,
+      ram_gb: ram,
+      disk_gb: disk,
+      need_gb: need,
+      floored: vcpu !== rec.vcpu || ram !== rec.ram_gb,
+      beyond: false,
+      why: vcpu !== floor.vcpu || ram !== floor.ram_gb ? why : []
+    };
+  }
+
+  return {
+    calc: calc,
+    uiSupportedUsers: uiSupportedUsers,
+    recommend: recommend,
+    chooseBox: chooseBox,
+    envelopeReasons: envelopeReasons,
+    sizeSettings: sizeSettings,
+    pyStr: pv
+  };
+});
+
+</script>
+<script>
+/* The page: one simple first view (the SOC questions, the answer card, four size cards) and collapsed
+ * sections for everything else. All figures come from TuneCalc (calc.js); this file does no sizing
+ * arithmetic of its own. */
+(function () {
+  "use strict";
+
+  var P = DATA;
+  var COEF = P.coefficients;
+  var BY = {};
+  COEF.forEach(function (c) { BY[c.key] = c; });
+  var DEFAULTS = JSON.parse(JSON.stringify(P.inputs));
+  var GROUP_ORDER = ["CPU", "RAM", "Disk", "Latency", "HA", "Targets", "Workload", "Settings", "Other"];
+  var MAX_PINS = 3;
+  var BOX_KEYS = ["vcpu", "ram_gb", "disk_floor_gb"];
+  var SIZE_ORDER = ["lab", "standard", "recommended", "large-ha"];
+  var SIZE_NAME = { "lab": "Lab", "standard": "Standard", "recommended": "Medium", "large-ha": "Large" };
+  var SIZE_NOTE = {
+    "lab": "Labs and demos only",
+    "standard": "Fortinet's guide minimum",
+    "recommended": "Fortinet's guide recommendation",
+    "large-ha": "Above the guide; one node of an HA pair"
+  };
+  var PLAIN = {
+    "CPU": "CPU",
+    "RAM": "memory",
+    "UI users (5% error rule)": "concurrent users",
+    "run latency (p95 vs SLA)": "playbook run time"
+  };
+  var PRESET = {};
+  P.presets.forEach(function (p) { PRESET[p.key] = p; });
+
+  var state = {
+    inputs: clone(DEFAULTS), coeff: {}, pins: [], view: { mode: "auto" }, use: "prod",
+    tier: "custom", prodSnap: null, tierBeforeLab: "custom"
+  };
+  var controls = {};
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function $(sel) { return document.querySelector(sel); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function el(tag, attrs, html) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function notice(msg, isErr) {
+    var n = $("#notice");
+    n.textContent = msg;
+    n.className = "notice" + (isErr ? " err" : "");
+    if (msg) setTimeout(function () { if (n.textContent === msg) n.textContent = ""; }, 4000);
+  }
+  function num(n) { return Math.round(n).toLocaleString("en-US"); }
+  function diskText(gb) { return gb >= 1000 ? (gb / 1000).toFixed(gb % 1000 ? 1 : 0) + " TB" : gb + " GB"; }
+
+  // --- coefficients ---------------------------------------------------------------------------
+  function coeffValue(key) {
+    return Object.prototype.hasOwnProperty.call(state.coeff, key) ? state.coeff[key] : BY[key].default;
+  }
+  function buildC(coeff) {
+    var C = { data: {}, size: {}, t: {} };
+    COEF.forEach(function (c) {
+      C[c.ns][c.name] = Object.prototype.hasOwnProperty.call(coeff, c.key) ? coeff[c.key] : c.default;
+      if (c.t) C.t[c.key] = c.t;
+    });
+    return C;
+  }
+  function calcWith(inputs) {
+    try {
+      return { inputs: inputs, r: TuneCalc.calc(inputs, buildC(state.coeff)) };
+    } catch (e) {
+      return { inputs: inputs, err: e.message };
+    }
+  }
+
+  // --- basis badges and tooltips (Full breakdown and Assumptions only) ------------------------
+  function badge(basis) {
+    var shown = { measured: "measured", stock: "stock", docs: "docs", fortinet: "docs", model: "model", extrapolated: "model" }[basis] || "model";
+    var title = basis === shown ? "" : ' title="model basis: ' + esc(basis) + '"';
+    return '<span class="badge b-' + shown + '"' + title + ">" + shown + "</span>";
+  }
+  function why(reason) {
+    return '<span class="why" tabindex="0" data-tip="' + esc(reason) + '" aria-label="' + esc(reason) + '">?</span>';
+  }
+  function statusOf(ratio) {
+    if (ratio <= 0.9) return "ok";
+    if (ratio <= 1) return "tight";
+    return "over";
+  }
+
+  // --- the SOC questions, the box and the detail fields ---------------------------------------
+  var SOC_SPECS = [
+    { k: "users", label: "Analysts signed in at once", min: 0, max: 100, step: 1,
+      help: "The most people using the console at the same moment." },
+    { k: "alerts_per_day", label: "Alerts per day", min: 0, max: 60000, step: 10,
+      help: "New alerts your SOC receives in a day." },
+    { k: "playbooks_per_alert", label: "Playbook runs per alert", min: 0, max: 20, step: 0.5,
+      help: "How many playbooks run for each alert, enrichment and triage together." },
+    { k: "steps_per_playbook", type: "select", numeric: true, label: "Playbook size",
+      options: [["5", "Simple: about 5 steps"], ["12", "Typical: about 12 steps"], ["25", "Heavy: about 25 steps"]],
+      help: "A typical playbook is a measured 12-step triage playbook: lookups, a connector, code, a decision, updates." },
+    { k: "connectors", label: "Polling connectors", min: 0, max: 50, step: 1,
+      help: "Connectors that fetch records on a schedule (a SIEM, a mailbox). Records they bring in count as alerts." }
+  ];
+  var MORE_SOC_SPECS = [
+    { k: "ai_per_day", label: "AI investigations per day", min: 0, max: 5000, step: 1,
+      help: "Automated investigations started each day. Zero if you do not use them. Estimated, not measured." },
+    { k: "ha", type: "select", label: "High availability",
+      options: [["single", "None: one box"], ["ha2", "2 nodes"], ["ha3", "3 nodes"]],
+      help: "Two or three boxes that share the work." },
+    { k: "rtt_ms", label: "Latency between the nodes (ms)", min: 0, max: 300, step: 1,
+      help: "Round-trip time between the nodes. Playbooks take longer the further apart they are. Shown with HA only." },
+    { k: "elasticsearch", type: "bool", label: "Global search (Elasticsearch)",
+      help: "Search across all records. Adds a disk partition." }
+  ];
+  var BOX_SPECS = [
+    { k: "vcpu", label: "vCPU", min: 2, max: 64, step: 1, help: "Virtual CPUs of the box. The guide minimum is 8." },
+    { k: "ram_gb", label: "RAM (GB)", min: 8, max: 256, step: 1, help: "Memory of the box. The guide minimum is 32 GB." },
+    { k: "disk_floor_gb", label: "Disk (GB)", min: 100, max: 4000, step: 10,
+      help: "Disk of the box. The database takes the rest; the guide minimum is 500 GB." }
+  ];
+  var DETAIL_SPECS = [
+    { k: "incidents_per_day", label: "Incidents per day", min: 0, max: 5000, step: 1,
+      help: "Each incident keeps two alert-sizes of storage (model)." },
+    { k: "polls_per_hour", label: "Polls per connector per hour", min: 0, max: 240, step: 1,
+      help: "Each poll that returns records costs about 0.5 vCPU-seconds (model)." },
+    { k: "alert_days", label: "Alert retention (days)", min: 1, max: 730, step: 1,
+      help: "Disk grows until this window is full." },
+    { k: "log_days", label: "Playbook log retention (days)", min: 1, max: 365, step: 1,
+      help: "Executed playbook logs, about 5 KB per run (docs)." },
+    { k: "audit_days", label: "Audit log retention (days)", min: 1, max: 730, step: 1,
+      help: "Audit rows kept (docs: sizing guide)." },
+    { k: "mb_per_alert", label: "MB stored per alert", min: 0, max: 5, step: 0.01,
+      help: "Measured default 0.1 MB: about 25 KB per FortiSIEM alert as API records, times 4 for indexes and copies. Raise it when alerts carry attachments." },
+    { k: "sla_run_p95_s", label: "Playbook time your team expects (s)", min: 5, max: 600, step: 5,
+      help: "How long a playbook run may take before it counts as too slow." }
+  ];
+
+  function clampTo(spec, v) { return Math.min(spec.max, Math.max(spec.min, v)); }
+
+  function fillFields(host, specs) {
+    host.innerHTML = "";
+    specs.forEach(function (spec) { host.appendChild(makeInput(spec)); });
+  }
+
+  // A numeric control (range and number box), a select, or a checkbox. The playbook-runs field
+  // (spec.optional) is a number that is off until its own switch is set.
+  function makeInput(spec) {
+    var row = el("div", { class: "field" + (spec.wide ? " wide" : ""), "data-key": spec.k });
+    if (spec.type === "bool") {
+      var lab = el("label", { class: "check", for: "in-" + spec.k }, "");
+      var cb = el("input", { type: "checkbox", id: "in-" + spec.k });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(spec.label));
+      row.appendChild(lab);
+      cb.addEventListener("change", function () { setInput(spec.k, cb.checked); });
+      controls[spec.k] = { input: cb, spec: spec };
+    } else if (spec.type === "select") {
+      row.appendChild(el("label", { class: "lbl", for: "in-" + spec.k }, esc(spec.label)));
+      var sel = el("select", { id: "in-" + spec.k });
+      spec.options.forEach(function (o) { sel.appendChild(el("option", { value: o[0] }, esc(o[1]))); });
+      sel.addEventListener("change", function () { setInput(spec.k, spec.numeric ? Number(sel.value) : sel.value); });
+      row.appendChild(sel);
+      controls[spec.k] = { input: sel, spec: spec };
+    } else {
+      row.appendChild(el("label", { class: "lbl", for: "in-" + spec.k }, esc(spec.label)));
+      var ctl = el("div", { class: "ctl" });
+      var range = el("input", { type: "range", min: spec.min, max: spec.max, step: spec.step, "aria-label": spec.label });
+      var numIn = el("input", { type: "number", id: "in-" + spec.k, min: spec.min, max: spec.max, step: spec.step });
+      ctl.appendChild(range);
+      ctl.appendChild(numIn);
+      var entry = { range: range, number: numIn, spec: spec };
+      if (spec.optional) {
+        var off = el("label", { class: "check" }, "");
+        var on = el("input", { type: "checkbox" });
+        off.appendChild(on);
+        off.appendChild(document.createTextNode("Set my own number"));
+        row.appendChild(off);
+        on.addEventListener("change", function () {
+          setInput(spec.k, on.checked ? Math.round(state.inputs.alerts_per_day * 4) : null);
+        });
+        entry.toggle = on;
+      }
+      controls[spec.k] = entry;
+      range.addEventListener("input", function () { setInput(spec.k, Number(range.value)); });
+      numIn.addEventListener("input", function () {
+        if (numIn.value === "" && spec.optional) return setInput(spec.k, null);
+        var v = Number(numIn.value);
+        if (numIn.value !== "" && isFinite(v)) setInput(spec.k, v);
+      });
+      row.appendChild(ctl);
+    }
+    if (spec.help) row.appendChild(el("p", { class: "help" }, esc(spec.help)));
+    controls[spec.k].row = row;
+    return row;
+  }
+
+  function setInput(k, v) {
+    state.inputs[k] = v;
+    if (isWorkloadKey(k)) state.tier = "custom";
+    if (BOX_KEYS.indexOf(k) >= 0) state.view = { mode: "own" };
+    changed();
+  }
+
+  // Assumptions: one row per coefficient; edited values are kept in state.coeff.
+  function setCoeff(key, v) {
+    var def = BY[key].default;
+    if (v === def) delete state.coeff[key];
+    else state.coeff[key] = v;
+    changed();
+  }
+
+  function coefRange(v) {
+    var max = v > 0 ? v * 3 : v < 0 ? v * 3 : 1;
+    var min = v < 0 ? max : 0;
+    var hi = max > min ? max : min + 1;
+    return { min: min, max: hi, step: Number.isInteger(v) ? 1 : Number((hi / 1000).toPrecision(2)) };
+  }
+
+  function buildAssumptions() {
+    var host = $("#assump-groups");
+    host.innerHTML = "";
+    GROUP_ORDER.forEach(function (g) {
+      var rows = COEF.filter(function (c) { return c.group === g; });
+      if (!rows.length) return;
+      var wrap = el("div", { class: "group" }, "<h3>" + esc(g) + "</h3>");
+      rows.forEach(function (c) { wrap.appendChild(makeAssumption(c)); });
+      host.appendChild(wrap);
+    });
+  }
+
+  function makeAssumption(c) {
+    var row = el("div", { class: "assump-row", "data-key": c.key });
+    var ns = c.ns === "data" ? "tune_size_data" : "tune_size (settings table)";
+    var head = '<div class="assump-head"><span class="name">' + esc(c.name) + "</span>" + badge(c.basis) +
+      (c.used ? "" : ' <span class="badge b-model">not used by the figures</span>') + "</div>";
+    var meta = '<div class="assump-meta">' + esc(ns) + " · default <span class=\"mono\">" +
+      esc(JSON.stringify(c.default)) + "</span></div>";
+    row.innerHTML = head + meta;
+    if (c.editable) {
+      var spec = coefRange(c.default);
+      var ctl = el("div", { class: "ctl" });
+      var range = el("input", { type: "range", min: spec.min, max: spec.max, step: spec.step, "aria-label": c.name });
+      var numIn = el("input", { type: "number", step: "any", "aria-label": c.name + " value" });
+      var reset = el("button", { type: "button", class: "small", title: "Reset to the default" }, "reset");
+      ctl.appendChild(range);
+      ctl.appendChild(numIn);
+      ctl.appendChild(reset);
+      row.appendChild(ctl);
+      range.addEventListener("input", function () { setCoeff(c.key, Number(range.value)); });
+      numIn.addEventListener("input", function () {
+        var v = Number(numIn.value);
+        if (numIn.value !== "" && isFinite(v)) setCoeff(c.key, v);
+      });
+      reset.addEventListener("click", function () { delete state.coeff[c.key]; changed(); });
+      controls["c:" + c.key] = { range: range, number: numIn, spec: spec, row: row, coeff: true };
+    } else {
+      row.appendChild(el("div", { class: "readonly" }, esc(JSON.stringify(c.default))));
+    }
+    row.appendChild(el("div", { class: "assump-src", title: c.source }, esc(c.source.length > 220 ? c.source.slice(0, 217) + "..." : c.source)));
+    return row;
+  }
+
+  function syncControls() {
+    Object.keys(controls).forEach(function (k) {
+      var ctl = controls[k];
+      if (ctl.coeff) {
+        var key = k.slice(2);
+        var v = coeffValue(key);
+        if (document.activeElement !== ctl.number) ctl.number.value = String(v);
+        ctl.range.value = String(clampTo(ctl.spec, v));
+        ctl.row.classList.toggle("edited", Object.prototype.hasOwnProperty.call(state.coeff, key));
+        return;
+      }
+      var val = state.inputs[k];
+      if (ctl.input) {
+        if (ctl.spec.type === "bool") ctl.input.checked = !!val;
+        else {
+          if (ctl.spec.type === "select" && ctl.spec.numeric &&
+              !ctl.spec.options.some(function (o) { return o[0] === String(val); })) {
+            ctl.input.appendChild(el("option", { value: String(val) }, esc("Custom: " + val + " steps")));
+            ctl.spec.options.push([String(val), "Custom: " + val + " steps"]);
+          }
+          ctl.input.value = String(val);
+        }
+        return;
+      }
+      var spec = ctl.spec;
+      if (spec.optional) {
+        ctl.toggle.checked = val !== null && val !== undefined;
+        ctl.number.disabled = val === null || val === undefined;
+      }
+      if (val === null || val === undefined) ctl.number.value = "";
+      else if (document.activeElement !== ctl.number) ctl.number.value = String(val);
+      if (val !== null && val !== undefined) ctl.range.value = String(clampTo(spec, val));
+    });
+    // Round-trip time only means something with HA on.
+    if (controls.rtt_ms) controls.rtt_ms.row.hidden = state.inputs.ha === "single";
+    var edited = Object.keys(state.coeff).length;
+    $("#assump-count").textContent = edited ? edited + " edited of " + COEF.filter(function (c) { return c.editable; }).length : "all at defaults";
+  }
+
+  // --- what the answer is for -----------------------------------------------------------------
+  // Three views: "auto" (the recommended box for the workload), "size" (one of the four named sizes)
+  // and "own" (the box typed under Use my own box). Each gives the box to evaluate.
+  // --- workload fills: typical tiers (Production) and the Lab or demo values -----------------
+  function pickWorkload(inputs) {
+    var out = {};
+    P.workload_keys.forEach(function (k) { out[k] = inputs[k]; });
+    return out;
+  }
+  function mergeWorkload(inputs, fill) {
+    var out = clone(inputs);
+    P.workload_keys.forEach(function (k) { if (fill[k] !== undefined) out[k] = clone(fill[k]); });
+    return out;
+  }
+  function isWorkloadKey(k) { return P.workload_keys.indexOf(k) >= 0; }
+  function validTier(t) { return t === "custom" || Object.prototype.hasOwnProperty.call(P.fills.tiers, t) ? t : "custom"; }
+
+  function fillTier(key) {
+    state.inputs = mergeWorkload(state.inputs, P.fills.tiers[key].inputs);
+    state.tier = key;
+    notice(P.fills.tiers[key].label + " values filled in. Editing any field makes it Custom.");
+    changed();
+  }
+
+  // Switching to Lab or demo fills the lab values and keeps the production workload; switching back
+  // restores it.
+  function setMode(use) {
+    if (use === state.use) return;
+    if (use === "lab") {
+      state.prodSnap = pickWorkload(state.inputs);
+      state.tierBeforeLab = state.tier;
+      state.inputs = mergeWorkload(state.inputs, P.fills.lab.inputs);
+      state.use = "lab";
+      notice("Lab or demo values filled in. Editing any field makes it Custom.");
+    } else {
+      if (state.prodSnap) state.inputs = mergeWorkload(state.inputs, state.prodSnap);
+      state.tier = state.tierBeforeLab || "custom";
+      state.use = "prod";
+    }
+    changed();
+  }
+
+  function diskMode() { return state.use === "lab" ? "lab" : "guide"; }
+
+  // Production: never below the guide minimum. Lab or demo: the Lab size is the floor (no guide floor).
+  function floorFor(use) {
+    if (use === "lab") return { vcpu: P.lab.vcpu, ram_gb: P.lab.ram_gb, disk_gb: P.lab.disk_gb, disk_model: false };
+    return {
+      vcpu: BY["data.GUIDE_MIN_VCPU"].default,
+      ram_gb: BY["data.GUIDE_MIN_RAM_GB"].default,
+      disk_gb: BY["data.GUIDE_MIN_DISK_GB"].default,
+      disk_model: true
+    };
+  }
+
+  // The largest size: the box shown, flagged beyond, when no box keeps every limit within target.
+  function recommendation() {
+    var large = PRESET["large-ha"].inputs;
+    var rec = TuneCalc.chooseBox(Object.assign({}, state.inputs, { disk_mode: diskMode() }), buildC(state.coeff),
+      floorFor(state.use), { vcpu: large.vcpu, ram_gb: large.ram_gb, disk_gb: large.disk_floor_gb });
+    if (!rec) return { mode: "auto", none: true };
+    return {
+      mode: "auto",
+      box: { vcpu: rec.vcpu, ram_gb: rec.ram_gb, disk_gb: rec.disk_gb },
+      floored: rec.floored,
+      why: rec.why || [],
+      lab: state.use === "lab",
+      beyond: rec.beyond
+    };
+  }
+
+  function evaluation() {
+    var v = state.view || { mode: "auto" };
+    if (v.mode === "size" && PRESET[v.key]) {
+      var pi = PRESET[v.key].inputs;
+      return { mode: "size", key: v.key, name: SIZE_NAME[v.key], box: { vcpu: pi.vcpu, ram_gb: pi.ram_gb, disk_gb: pi.disk_floor_gb } };
+    }
+    if (v.mode === "own") {
+      return { mode: "own", box: { vcpu: state.inputs.vcpu, ram_gb: state.inputs.ram_gb, disk_gb: state.inputs.disk_floor_gb } };
+    }
+    return recommendation();
+  }
+
+  // The named size that is the smallest one at least as big as the box (null when none is).
+  // A box is a named size only when its vCPU and RAM are that size's; anything else is a custom box.
+  function namedSize(box) {
+    for (var i = 0; i < SIZE_ORDER.length; i++) {
+      var p = PRESET[SIZE_ORDER[i]].inputs;
+      if (p.vcpu === box.vcpu && p.ram_gb === box.ram_gb) return SIZE_ORDER[i];
+    }
+    return null;
+  }
+
+  // The figures for an evaluation: the workload from the questions, on that evaluation's box.
+  function evaluate(ev) {
+    if (ev.none) return null;
+    var inputs = Object.assign({}, state.inputs, {
+      vcpu: ev.box.vcpu, ram_gb: ev.box.ram_gb, disk_floor_gb: ev.box.disk_gb, disk_mode: diskMode()
+    });
+    return calcWith(inputs);
+  }
+
+  function currentInputs() {
+    var out = evaluate(evaluation());
+    return out && out.r ? out.inputs : state.inputs;
+  }
+
+  function verdict(r, box) {
+    var over = Object.keys(r.utils).filter(function (k) { return r.utils[k] > 1; });
+    if (!over.length) {
+      return { ok: true, text: "Fits your SOC. The tightest limit is " + PLAIN[r.bindingKey] + " at " +
+        Math.round(r.utils[r.bindingKey] * 100) + "% of its target." };
+    }
+    var worst = r.bindingKey;
+    return { ok: false, text: "Too small for your SOC: " + PLAIN[worst] + " would run at " +
+      Math.round(r.utils[worst] * 100) + "% of its target." };
+  }
+
+  function shortWarning(w) {
+    if (w.indexOf("Below the FortiSOAR") === 0) return "Below the guide minimum: lab and small-profile use only.";
+    return w;
+  }
+
+  // Traffic lights for the three answer metrics.
+  function statusWord(st) { return st === "ok" ? "Within target" : st === "tight" ? "Close to target" : "Over target"; }
+
+  function renderAnswer() {
+    var ev = evaluation();
+    var eyebrow = $("#answer-eyebrow");
+    var body = $("#answer-body");
+    var back = $("#btn-back");
+    back.hidden = ev.mode === "auto";
+    if (ev.none) {
+      eyebrow.textContent = "Recommended for your SOC";
+      body.innerHTML = '<p class="notice err">No box up to 64 vCPU and 128 GB keeps every limit within target for this workload. Try fewer alerts or runs.</p>';
+      return;
+    }
+    var out = evaluate(ev);
+    if (out.err) {
+      body.innerHTML = '<p class="notice err">' + esc(out.err) + "</p>";
+      return;
+    }
+    var r = out.r;
+    var n = r.numbers;
+    var heading, whyText, whyClass = "";
+    var reasons = TuneCalc.envelopeReasons(out.inputs, P.envelope);
+    if (ev.mode === "auto" && ev.beyond) {
+      heading = "Large";
+      eyebrow.textContent = "Beyond one appliance";
+      whyText = "No size keeps every limit within target for this workload. The largest size is shown for reference.";
+    } else if (ev.mode === "auto") {
+      var key = namedSize(ev.box);
+      heading = key ? SIZE_NAME[key] : "Custom box";
+      eyebrow.textContent = ev.lab ? "Recommended for a lab or demo" : "Recommended for your SOC";
+      whyText = ev.why && ev.why.length
+        ? "Above " + (ev.lab ? "the Lab size" : "Standard") + " because " + ev.why.join("; ") + "."
+        : ev.lab ? "The Lab size holds this workload. Labs and demos only."
+          : "Standard (the guide minimum) holds this workload: no measured limit is exceeded.";
+    } else {
+      var vd = verdict(r, ev.box);
+      heading = ev.mode === "size" ? ev.name : "Your box";
+      eyebrow.textContent = ev.mode === "size"
+        ? "How " + ev.name + " would cope with your SOC"
+        : "How your own box would cope with your SOC";
+      whyText = vd.text;
+      whyClass = vd.ok ? "verdict-ok" : "verdict-over";
+    }
+
+    // Metric 1: pages. Colour follows the concurrent-user limit.
+    var pageSt = statusOf(r.utils["UI users (5% error rule)"]);
+    var pages = '<div class="metric st-' + pageSt + '"><span class="dot"></span><div>' +
+      '<div class="m-head">Pages load in about ' + (n.p50UiMs / 1000).toFixed(1) + " s</div>" +
+      '<div class="m-sub">With ' + num(state.inputs.users) + " analysts signed in. " + statusWord(pageSt) + ".</div></div></div>";
+
+    // Metric 2: playbooks. Colour follows the run-time target; far-node figure when HA is on.
+    var runSt = statusOf(r.utils["run latency (p95 vs SLA)"]);
+    var far = state.inputs.ha !== "single" && state.inputs.rtt_ms > 0 && n.p95RunS > n.nearRunS + 0.05;
+    var runSub = far
+      ? "On the far node about " + n.p95RunS.toFixed(1) + " s, " + state.inputs.rtt_ms + " ms apart. " + statusWord(runSt) + "."
+      : "On a single node. " + statusWord(runSt) + ".";
+    var runs = '<div class="metric st-' + runSt + '"><span class="dot"></span><div>' +
+      '<div class="m-head">Playbooks finish in about ' + n.nearRunS.toFixed(1) + " s</div>" +
+      '<div class="m-sub">' + runSub + "</div></div></div>";
+
+    // Metric 3: room to grow. Worst of the analyst room and the disk months.
+    var analysts = Math.max(0, Math.floor(n.uiLimit - state.inputs.users));
+    var months = n.monthsToFill;
+    var roomSt = statusOf(r.utils["UI users (5% error rule)"]);
+    var diskSt = !isFinite(months) ? "ok" : months < 12 ? "over" : months < 24 ? "tight" : "ok";
+    var growSt = roomSt === "over" || diskSt === "over" ? "over" : roomSt === "tight" || diskSt === "tight" ? "tight" : "ok";
+    var monthText = !isFinite(months) ? "no growth to fill the disk" : months >= 36 ? "over 3 years of disk" : Math.round(months) + " months of disk";
+    var room = '<div class="metric st-' + growSt + '"><span class="dot"></span><div>' +
+      '<div class="m-head">Room to grow: about ' + num(analysts) + " more analysts, " + monthText + "</div>" +
+      '<div class="m-sub">Planning limit ' + num(n.uiLimit) + " analysts on this box. " + statusWord(growSt) + ".</div></div></div>";
+
+    var needGb = TuneCalc.calc(Object.assign({}, out.inputs, { disk_floor_gb: 0 }), buildC(state.coeff)).numbers.diskTotal;
+    var warns = [];
+    if (state.use !== "lab" && needGb > out.inputs.disk_floor_gb) {
+      warns.push("The sizing model asks for " + num(needGb) + " GB of disk for this workload; this box has " +
+        num(out.inputs.disk_floor_gb) + " GB. The model's disk figures are for a standard install.");
+    }
+    warns = warns.concat(r.warnings.filter(function (w) { return w.indexOf("Below the FortiSOAR") !== 0; }).map(shortWarning));
+    var belowMin = out.inputs.vcpu < BY["data.GUIDE_MIN_VCPU"].default || out.inputs.ram_gb < BY["data.GUIDE_MIN_RAM_GB"].default ||
+      out.inputs.disk_floor_gb < BY["data.GUIDE_MIN_DISK_GB"].default;
+    var noteHtml = belowMin ? '<p class="lab-note">Lab size: below Fortinet\'s minimum; for labs and demos, not production.</p>' : "";
+    var beyondHtml = reasons.length || (ev.mode === "auto" && ev.beyond)
+      ? '<div class="beyond"><p><b>Beyond one appliance:</b> consider multiple nodes, external DB and dedicated workers; talk to Fortinet sizing.</p>' +
+        (reasons.length ? "<ul>" + reasons.map(function (r0) { return "<li>" + esc(r0) + "</li>"; }).join("") + "</ul>" : "") +
+        "</div>"
+      : "";
+    var warnHtml = beyondHtml + noteHtml;
+    if (warns.length) {
+      warnHtml = '<ul class="warn-list">' + warns.slice(0, 2).map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>";
+      if (warns.length > 2) warnHtml += '<p class="warn-more">+' + (warns.length - 2) + ' more in <a href="#d-full">Full breakdown</a>.</p>';
+    }
+
+    // Each resource against its own target; the fullest one decides the box.
+    var RES = [
+      ["CPU", "CPU (80% target)"],
+      ["UI users (5% error rule)", "Analyst page throughput (" + num(n.uiLimit) + " analysts)"],
+      ["RAM", "Memory (85% target)"],
+      ["run latency (p95 vs SLA)", "Playbook run time (target " + num(out.inputs.sla_run_p95_s) + " s)"]
+    ];
+    var resHtml = '<div class="res"><p class="res-head">Resource use, each against its target. Binding: <b>' +
+      esc(PLAIN[r.bindingKey]) + "</b></p>" + RES.map(function (x) {
+        var u = r.utils[x[0]], st = statusOf(u), w = Math.min(100, Math.round(u * 100));
+        return '<div class="res-row' + (x[0] === r.bindingKey ? " res-bind" : "") + '"><span class="res-k">' + esc(x[1]) +
+          '</span><span class="bar"><span class="fill st-' + st + '" style="width:' + w + '%"></span></span>' +
+          '<span class="res-v">' + Math.round(u * 100) + "%</span></div>";
+      }).join("") + "</div>";
+
+    var specLine = out.inputs.vcpu + " vCPU · " + out.inputs.ram_gb + " GB RAM · " + diskText(out.inputs.disk_floor_gb) + " disk";
+    body.innerHTML =
+      '<h2 class="box-name" id="answer-name">' + esc(heading) + "</h2>" +
+      '<p class="box-spec">' + esc(specLine) + "</p>" +
+      '<p class="box-why ' + whyClass + '">' + esc(whyText) + "</p>" +
+      '<div class="metrics">' + pages + runs + room + "</div>" +
+      resHtml +
+      warnHtml +
+      '<div class="answer-foot"><button type="button" class="small" id="btn-use-box">Use this box as my own box</button></div>';
+    $("#btn-use-box").addEventListener("click", function () {
+      state.inputs.vcpu = out.inputs.vcpu;
+      state.inputs.ram_gb = out.inputs.ram_gb;
+      state.inputs.disk_floor_gb = out.inputs.disk_floor_gb;
+      state.view = { mode: "own" };
+      notice("This box is now your own box.");
+      changed();
+    });
+  }
+
+  // Analysts the model allows at the Lab size under the 80% CPU target (CPU and RAM within target), with the
+  // workload in the questions. The same CPU rule as every other size: no separate lab rule.
+  function labAnalystCount() {
+    var best = 0;
+    for (var u = 0; u <= 100; u++) {
+      var out = calcWith(Object.assign({}, state.inputs, {
+        vcpu: P.lab.vcpu, ram_gb: P.lab.ram_gb, disk_floor_gb: P.lab.disk_gb, users: u
+      }));
+      if (out.err || out.r.utils.CPU > 1 || out.r.utils.RAM > 1) break;
+      best = u;
+    }
+    return best;
+  }
+
+  // The selected size's detail, one panel under the cards: short groups, every figure measured or marked.
+  function measuredTable(rows, withP95) {
+    return '<div class="table-wrap"><table class="mini"><thead><tr><th class="num">Analysts</th><th class="num">p50</th>' +
+      (withP95 ? '<th class="num">p95</th>' : "") + '<th class="num">Errors</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td class="num">' + r.users + '</td><td class="num">' + r.p50.toFixed(1) + " s</td>" +
+          (withP95 ? '<td class="num">' + r.p95.toFixed(1) + " s</td>" : "") +
+          '<td class="num' + (r.err > 5 ? " txt-over" : "") + '">' + r.err.toFixed(1) + "%</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function group(title, body) {
+    return '<div class="dgroup"><h4>' + esc(title) + "</h4>" + body + "</div>";
+  }
+  function list(items) { return "<ul>" + items.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; }
+
+  function sizeDetail(key) {
+    var p = PRESET[key].inputs;
+    var D = buildC(state.coeff).data;
+    var parts = [];
+    if (key === "lab") {
+      var L = P.lab;
+      var lab = function (run) {
+        return run.map(function (lv) { return { users: lv.users, p50: lv.p50_s, err: lv.error_pct }; });
+      };
+      parts.push(group("Measured at " + L.vcpu + " vCPU (small profile)", measuredTable(lab(L.run_4vcpu), false)));
+      if (L.run_6vcpu.length) parts.push(group("Measured at " + L.tested_vcpu + " vCPU (small profile)", measuredTable(lab(L.run_6vcpu), false)));
+      parts.push(group("Not tested", list([
+        "RAM below " + L.ram_gb + " GB",
+        "Playbook throughput at " + L.vcpu + " vCPU",
+        "The " + L.disk_gb + " GB disk floor on a fresh build"
+      ])));
+      parts.push(group("Turned off at this size", list(["Elasticsearch: no global search, no FortiAI knowledge base"])));
+      var tun = Object.keys(L.tunables).map(function (k) {
+        return "<tr><td class=\"mono\">" + esc(k) + '</td><td class="mono">' + esc(String(L.tunables[k])) + "</td></tr>";
+      }).join("");
+      parts.push('<details class="dgroup"><summary>Tunables (FSR_PROFILE=small)</summary><div class="table-wrap"><table class="mini"><tbody>' +
+        tun + "</tbody></table></div></details>");
+    } else {
+      var lv = (D.UI_STANDARD_LEVELS || {})[String(p.vcpu)] || {};
+      var rows = Object.keys(lv).map(Number).sort(function (a, b) { return a - b; }).map(function (u) {
+        var r = lv[String(u)];
+        return { users: u, p50: r[0], p95: r[1], err: r[2] * 100 };
+      });
+      parts.push(group("Measured at " + p.vcpu + " vCPU (standard install)",
+        rows.length ? measuredTable(rows, true) : '<p class="muted">Not measured at this size.</p>'));
+      var nt = ["AI assistant load (the bench box had no AI quota)"];
+      if (key === "large-ha") nt.push("A full HA pair under analyst load; the cost of distance between nodes is measured on its own");
+      parts.push(group("Not tested", list(nt)));
+    }
+    return '<h3 class="detail-title">' + esc(SIZE_NAME[key]) + " · " + p.vcpu + " vCPU · " + p.ram_gb + " GB · " +
+      diskText(p.disk_floor_gb) + '</h3><div class="dgroups">' + parts.join("") + "</div>";
+  }
+
+  // One line per size card: the measured analyst planning limit (the same figure the model uses), and for the
+  // Lab size whether the questions' alert and playbook load fits at all.
+  function sizeCardAnalysts(key, p) {
+    var limit = TuneCalc.uiSupportedUsers(p.vcpu, buildC(state.coeff).data);
+    if (key === "lab") {
+      var fit = labAnalystCount();
+      return fit > 0
+        ? "Up to " + Math.min(fit, limit) + " analysts with your load"
+        : "Too small for your alert and playbook load";
+    }
+    return "Up to " + limit + " analysts at once";
+  }
+
+  function renderSizeCards() {
+    var host = $("#size-cards");
+    var sel = evaluation();
+    var recKey = null;
+    var rec = recommendation();
+    if (!rec.none) recKey = namedSize(rec.box);
+    host.innerHTML = "";
+    SIZE_ORDER.forEach(function (key) {
+      var p = PRESET[key].inputs;
+      var pressed = sel.mode === "size" && sel.key === key;
+      var card = el("button", {
+        type: "button",
+        class: "size-card" + (recKey === key ? " rec" : ""),
+        "aria-pressed": pressed ? "true" : "false",
+        "data-size": key
+      });
+      var good = sizeCardAnalysts(key, p);
+      card.innerHTML =
+        (recKey === key ? '<span class="tag">Recommended</span>' : "") +
+        '<span class="name">' + esc(SIZE_NAME[key]) + "</span>" +
+        '<span class="spec">' + p.vcpu + " vCPU · " + p.ram_gb + " GB · " + diskText(p.disk_floor_gb) + "</span>" +
+        '<span class="good">' + esc(good) + "</span>" +
+        '<span class="note">' + esc(SIZE_NOTE[key]) + "</span>";
+      card.addEventListener("click", function () {
+        state.view = { mode: "size", key: key };
+        changed();
+      });
+      host.appendChild(card);
+    });
+    var shown = sel.mode === "size" ? sel.key : recKey || "standard";
+    $("#size-detail").innerHTML = sizeDetail(shown);
+  }
+
+  function renderTierRow() {
+    var lab = state.use === "lab";
+    var host = $("#tier-toggle");
+    host.innerHTML = "";
+    if (lab) {
+      $("#tier-note").textContent = P.fills.lab.rationale + " Edit any field.";
+      return;
+    }
+    P.fills.tier_order.forEach(function (key) {
+      var b = el("button", { type: "button", class: "seg-btn", "aria-pressed": state.tier === key ? "true" : "false" }, esc(P.fills.tiers[key].label));
+      b.addEventListener("click", function () { fillTier(key); });
+      host.appendChild(b);
+    });
+    $("#tier-note").textContent = state.tier === "custom"
+      ? "Custom. Pick a typical size to fill every field; editing any field makes it Custom."
+      : P.fills.tiers[state.tier].rationale + " Editing any field makes it Custom.";
+  }
+
+  function renderModeToggle() {
+    var host = $("#mode-toggle");
+    host.innerHTML = "";
+    [["prod", "Production"], ["lab", "Lab or demo"]].forEach(function (o) {
+      var b = el("button", { type: "button", class: "seg-btn", "aria-pressed": state.use === o[0] ? "true" : "false" }, esc(o[1]));
+      b.addEventListener("click", function () {
+        setMode(o[0]);
+      });
+      host.appendChild(b);
+    });
+  }
+
+  // --- Use my own box, More workload detail ----------------------------------------------------
+  function buildSections() {
+    fillFields($("#soc-fields"), SOC_SPECS);
+    fillFields($("#own-fields"), BOX_SPECS);
+    fillFields($("#detail-fields"), MORE_SOC_SPECS.concat(DETAIL_SPECS));
+    $("#btn-evaluate-own").addEventListener("click", function () {
+      state.view = { mode: "own" };
+      changed();
+    });
+  }
+
+  // --- Full breakdown (the old results, with badges and reasons) -------------------------------
+  function barRow(label, util, target, ratio, item) {
+    var scale = 1.25;
+    var st = statusOf(ratio);
+    var w = Math.min(util / scale, 1) * 100;
+    var m = Math.min(target / scale, 1) * 100;
+    return '<div class="bar" role="img" aria-label="' + esc(label) + " " + Math.round(util * 100) + '% of box"><div class="fill st-' + st +
+      '" style="width:' + w.toFixed(1) + '%"></div><div class="mark" style="left:' + m.toFixed(1) + '%"></div></div>' +
+      '<div class="muted">' + esc(item.value) + " " + badge(item.basis) + why(item.reason) + "</div>";
+  }
+
+  function figRow(label, item) {
+    return "<tr><td>" + esc(label) + "</td><td>" + esc(item.value) + "</td><td>" + badge(item.basis) + "</td><td>" +
+      why(item.reason) + "</td></tr>";
+  }
+
+  // The CLI line that reproduces these inputs: `tune size` prints the same settings table, plans it against
+  // a named box (dry run), and sets it with --apply.
+  // The box this page shows and its settings, carried in the link and the export so pyfsr can compare.
+  function pageRec() {
+    var ev = evaluation();
+    var out = ev.none ? null : evaluate(ev);
+    if (!out || !out.r) return null;
+    var st = {};
+    Object.keys(out.r.settings).forEach(function (k) { st[k] = out.r.settings[k].value; });
+    return { box: ev.box, settings: st };
+  }
+  function applyBlock() {
+    return '<div class="rcard"><h3>Apply to a box</h3>' +
+      '<p class="note">Copies this sizing, with any assumptions you edited, for pyfsr. Paste it into:</p>' +
+      '<div class="cli-line"><code>pyfsr appliance tune apply --from \'&lt;paste&gt;\' --host &lt;your-box&gt;</code>' +
+      '<button type="button" class="small primary" id="btn-copy-pyfsr">Copy for pyfsr</button></div>' +
+      '<ul class="note"><li>Without <code>--apply</code> it is a dry run: it shows what would change and checks the box ' +
+      "(vCPU, RAM, disk, Elasticsearch, version, licence) against this recommendation.</li>" +
+      "<li>Add <code>--apply</code> to set the values (backs up, edits, restarts, verifies; undo with <code>tune rollback</code>).</li>" +
+      "<li>An exported scenario file works too: <code>--from fortisoar-sizing-scenario.json</code>, or <code>--from -</code> to read stdin.</li></ul></div>";
+  }
+
+  function renderFull() {
+    var host = $("#full");
+    var ev = evaluation();
+    var out = ev.none ? null : evaluate(ev);
+    if (!out) {
+      host.innerHTML = '<p class="notice err">No box to break down for this workload.</p>';
+      return;
+    }
+    if (out.err) {
+      host.innerHTML = '<p class="notice err">' + esc(out.err) + "</p>";
+      return;
+    }
+    var r = out.r;
+    var i = out.inputs;
+    var cpuT = BY["data.CPU_TARGET_UTILISATION"].default;
+    var ramT = BY["data.RAM_TARGET_UTILISATION"].default;
+    var s = '<div class="summary">' +
+      '<div class="stat"><div class="k">Binding constraint</div><div class="v">' + esc(r.binding) + "</div></div>" +
+      '<div class="stat"><div class="k">Box</div><div class="v">' + i.vcpu + " vCPU, " + i.ram_gb + " GB, " + i.disk_floor_gb + " GB disk</div></div>" +
+      '<div class="stat"><div class="k">Disk needed</div><div class="v">' + r.numbers.diskTotal + " GB</div></div>" +
+      '<div class="stat"><div class="k">Warnings</div><div class="v">' + r.warnings.length + "</div></div></div>";
+
+    s += '<div class="grid2">';
+    s += '<div class="rcard"><h3>CPU</h3>' +
+      barRow("CPU", r.numbers.cpuUtil, cpuT, r.utils.CPU, r.cpu) +
+      '<p class="muted">Target ' + Math.round(cpuT * 100) + "% of the box.</p></div>";
+    s += '<div class="rcard"><h3>RAM</h3>' +
+      barRow("RAM", r.numbers.ramUtil, ramT, r.utils.RAM, r.ram) +
+      '<p class="muted">Target ' + Math.round(ramT * 100) + "% of the box.</p></div>";
+    s += '<div class="rcard"><h3>Disk</h3><table><tbody>' + figRow("Total needed", r.disk) +
+      Object.keys(r.partitions).map(function (k) { return figRow(k, r.partitions[k]); }).join("") +
+      "</tbody></table></div>";
+    s += '<div class="rcard"><h3>Growth and retention</h3><table><tbody>' + figRow("Growth", r.growth) +
+      figRow("DB partition fill", r.headroom["DB partition fill"]) + "</tbody></table></div>";
+    s += '<div class="rcard"><h3>Latency</h3><table><tbody>' + figRow("p50 UI page", r.p50Ui) +
+      figRow("p95 UI page", r.p95Ui) + figRow("p50 playbook run", r.p50Run) + figRow("p95 playbook run", r.p95Run) +
+      "</tbody></table></div>";
+    s += '<div class="rcard"><h3>Headroom</h3><table><tbody>' + ["CPU", "RAM", "UI users", "DB partition fill"].map(function (k) {
+      return figRow(k, r.headroom[k]);
+    }).join("") + "</tbody></table></div>";
+    s += "</div>";
+    s += '<div class="rcard"><h3>Settings to apply (tune size --apply)</h3><table><thead><tr><th>Setting</th><th>Value</th><th>Basis</th><th>Why</th></tr></thead><tbody>' +
+      Object.keys(r.settings).map(function (k) {
+        var it = r.settings[k];
+        return "<tr><td class=\"mono\">" + esc(k) + "</td><td class=\"mono\">" + esc(it.value) + "</td><td>" + badge(it.basis) +
+          "</td><td>" + esc(it.reason) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+    s += applyBlock();
+    s += '<div class="rcard"><h3>Warnings</h3>' + (r.warnings.length
+      ? '<ul class="warn">' + r.warnings.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>"
+      : '<p class="muted">None for this workload.</p>') + "</div>";
+    host.innerHTML = s;
+    $("#btn-copy-pyfsr").addEventListener("click", function () {
+      saveHash();
+      var link = location.href.split("#")[0] + "#s=" + encodeState();
+      var done = function () { notice("Copied for pyfsr: paste it after tune apply --from."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { fallbackCopy(link, done); });
+      else fallbackCopy(link, done);
+    });
+  }
+
+  // --- presets (workload buttons) and compare -------------------------------------------------
+  function presetTitle(key) { return SIZE_NAME[key] || key; }
+
+  function renderPresetButtons() {
+    var host = $("#preset-buttons");
+    host.innerHTML = "";
+    SIZE_ORDER.forEach(function (key) {
+      var b = el("button", { type: "button", class: "small" }, "Load the " + presetTitle(key) + " workload");
+      b.addEventListener("click", function () { loadPreset(PRESET[key]); });
+      host.appendChild(b);
+    });
+  }
+
+  function loadPreset(p) {
+    state.inputs = mergeInputs(p.inputs);
+    state.view = { mode: "auto" };
+    notice("Loaded the " + presetTitle(p.key) + " workload.");
+    changed();
+  }
+
+  function renderCompare() {
+    var cur = currentInputs();
+    var cols = [{ name: "Current", inputs: cur, coeff: state.coeff, current: true }].concat(
+      state.pins.map(function (p, idx) { return { name: p.name, inputs: p.inputs, coeff: p.coeff, idx: idx }; })
+    );
+    $("#pin-count").textContent = state.pins.length + " of " + MAX_PINS + " pinned";
+    $("#btn-pin").disabled = state.pins.length >= MAX_PINS;
+    var runs = cols.map(function (c) { return runFor(c.inputs, c.coeff); });
+    var head = "<tr><th>Scenario</th>" + cols.map(function (c) {
+      if (c.current) return '<th class="num">Current (editing)</th>';
+      return '<th><input type="text" value="' + esc(c.name) + '" data-pin="' + c.idx + '" aria-label="Scenario name"><div class="actions-row" style="margin-top:4px"><button type="button" class="small" data-load="' + c.idx + '">Load</button><button type="button" class="small" data-remove="' + c.idx + '">Remove</button></div></th>';
+    }).join("") + "</tr>";
+    var rows = [
+      ["Box (vCPU / RAM / disk)", function (c) { return c.inputs.vcpu + " / " + c.inputs.ram_gb + " GB / " + c.inputs.disk_floor_gb + " GB"; }],
+      ["Users, alerts per day", function (c) { return c.inputs.users + ", " + c.inputs.alerts_per_day; }],
+      ["CPU utilisation", function (cl, rs) { return statusCell(pct(rs.numbers.cpuUtil), rs.utils.CPU); }],
+      ["RAM utilisation", function (cl, rs) { return statusCell(pct(rs.numbers.ramUtil), rs.utils.RAM); }],
+      ["Disk needed (GB)", function (cl, rs) { return String(rs.numbers.diskTotal); }],
+      ["Growth", function (cl, rs) { return rs.growth.value; }],
+      ["p50 / p95 UI page", function (cl, rs) { return rs.p50Ui.value + " / " + rs.p95Ui.value; }],
+      ["p50 / p95 playbook run", function (cl, rs) { return rs.p50Run.value + " / " + rs.p95Run.value; }],
+      ["UI users headroom", function (cl, rs) { return rs.headroom["UI users"].value; }],
+      ["Binding constraint", function (cl, rs) { return rs.binding; }],
+      ["Warnings", function (cl, rs) { return String(rs.warnings.length); }]
+    ];
+    var body = rows.map(function (row) {
+      return "<tr><td>" + esc(row[0]) + "</td>" + cols.map(function (c, n) {
+        var o = runs[n];
+        if (o.err) return '<td class="num txt-over">' + esc(o.err) + "</td>";
+        return '<td class="num">' + row[1].call(null, c, o.r) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    $("#compare").innerHTML = '<table class="cmp"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pin]"), function (inp) {
+      inp.addEventListener("change", function () {
+        state.pins[Number(inp.getAttribute("data-pin"))].name = inp.value || "Scenario";
+        saveHash();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-load]"), function (b) {
+      b.addEventListener("click", function () {
+        var p = state.pins[Number(b.getAttribute("data-load"))];
+        state.inputs = mergeInputs(p.inputs);
+        state.coeff = filterCoeff(p.coeff);
+        state.view = { mode: "own" };
+        changed();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-remove]"), function (b) {
+      b.addEventListener("click", function () {
+        state.pins.splice(Number(b.getAttribute("data-remove")), 1);
+        changed();
+      });
+    });
+  }
+
+  function runFor(inputs, coeff) {
+    try {
+      return { r: TuneCalc.calc(inputs, buildC(coeff)) };
+    } catch (e) {
+      return { err: e.message };
+    }
+  }
+
+  function pct(x) { return (x * 100).toFixed(0) + "%"; }
+  function statusCell(text, ratio) { return '<span class="txt-' + statusOf(ratio) + '">' + esc(text) + "</span>"; }
+
+  function pinCurrent() {
+    if (state.pins.length >= MAX_PINS) {
+      notice("Three scenarios are pinned; remove one first.", true);
+      return;
+    }
+    state.pins.push({ name: "Scenario " + (state.pins.length + 2), inputs: clone(currentInputs()), coeff: clone(state.coeff) });
+    changed();
+  }
+
+  function mergeInputs(src) {
+    var out = clone(DEFAULTS);
+    if (!src || typeof src !== "object") return out;
+    Object.keys(DEFAULTS).forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) return;
+      var v = src[k];
+      var d = DEFAULTS[k];
+      if (k === "playbooks_per_day") { if (v === null || typeof v === "number") out[k] = v; return; }
+      if (typeof d === "number" && typeof v === "number" && isFinite(v)) out[k] = v;
+      else if (typeof d === "boolean" && typeof v === "boolean") out[k] = v;
+      else if (typeof d === "string" && typeof v === "string") out[k] = v;
+    });
+    return out;
+  }
+
+  function filterCoeff(src) {
+    var out = {};
+    if (!src || typeof src !== "object") return out;
+    Object.keys(src).forEach(function (k) {
+      if (BY[k] && BY[k].editable && typeof src[k] === "number" && isFinite(src[k]) && src[k] !== BY[k].default) {
+        out[k] = src[k];
+      }
+    });
+    return out;
+  }
+
+  function validView(v) {
+    if (!v || typeof v !== "object") return { mode: "auto" };
+    if (v.mode === "own") return { mode: "own" };
+    if (v.mode === "size" && PRESET[v.key]) return { mode: "size", key: v.key };
+    return { mode: "auto" };
+  }
+
+  function scenarioNow() {
+    return { inputs: clone(state.inputs), coeff: clone(state.coeff) };
+  }
+
+  // --- URL state (the same #s= format, plus the view) ------------------------------------------
+  var lastHash = "";
+  function encodeState() {
+    var payload = {
+      v: 1,
+      s: scenarioNow(),
+      p: state.pins.map(function (p) { return { name: p.name, inputs: p.inputs, coeff: p.coeff }; }),
+      view: state.view,
+      use: state.use,
+      tier: state.tier,
+      snap: state.prodSnap,
+      tbl: state.tierBeforeLab,
+      rec: pageRec()
+    };
+    var bytes = new TextEncoder().encode(JSON.stringify(payload));
+    var bin = "";
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodeState(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function saveHash() {
+    var h = "#s=" + encodeState();
+    if (h === lastHash) return;
+    lastHash = h;
+    try { history.replaceState(null, "", h); } catch (e) { /* file or sandboxed: keep the hash off */ }
+  }
+  function loadHash() {
+    if (location.hash.indexOf("#s=") !== 0) return;
+    try {
+      var obj = decodeState(location.hash.slice(3));
+      if (!obj || obj.v !== 1 || !obj.s) throw new Error("unknown format");
+      state.inputs = mergeInputs(obj.s.inputs);
+      state.coeff = filterCoeff(obj.s.coeff);
+      state.view = validView(obj.view);
+      state.use = obj.use === "lab" ? "lab" : "prod";
+      state.tier = validTier(obj.tier);
+      state.prodSnap = obj.snap ? pickWorkload(mergeInputs(obj.snap)) : null;
+      state.tierBeforeLab = validTier(obj.tbl);
+      state.pins = (Array.isArray(obj.p) ? obj.p : []).slice(0, MAX_PINS).map(function (p, n) {
+        return { name: typeof p.name === "string" ? p.name : "Scenario " + (n + 2), inputs: mergeInputs(p.inputs), coeff: filterCoeff(p.coeff) };
+      });
+    } catch (e) {
+      notice("The link in the address bar could not be read; the defaults are loaded.", true);
+    }
+  }
+
+  function changed() {
+    renderModeToggle();
+    renderTierRow();
+    syncControls();
+    renderAnswer();
+    renderSizeCards();
+    renderFull();
+    renderCompare();
+    saveHash();
+  }
+
+  // --- benchmarks ------------------------------------------------------------------------------
+  var SERIES = ["var(--accent)", "var(--muted)", "var(--tight)", "var(--ok)"];
+  // One colour per standard box size, the same in every chart.
+  var SIZE_COLOR = { "4": "var(--c6)", "6": "var(--c7)", "8": "var(--c1)", "12": "var(--c2)", "16": "var(--c3)", "24": "var(--c4)", "32": "var(--c5)" };
+
+  function lineChart(cfg) {
+    var W = 520, H = 260, L = 50, R = 14, T = 12, B = 36;
+    var xmax = cfg.xmax, ymax = cfg.ymax;
+    function sx(x) { return L + (x / xmax) * (W - L - R); }
+    function sy(y) { return H - B - (y / ymax) * (H - T - B); }
+    var o = ['<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(cfg.title) + '">'];
+    for (var i = 0; i <= 4; i++) {
+      var v = (ymax * i) / 4;
+      o.push('<line class="svggrid" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(v).toFixed(1) + '" y2="' + sy(v).toFixed(1) + '"/>');
+      o.push('<text class="svgtxt" x="' + (L - 6) + '" y="' + (sy(v) + 4).toFixed(1) + '" text-anchor="end">' + tick(v) + "</text>");
+    }
+    for (var x = 0; x <= xmax; x += cfg.xstep) {
+      o.push('<text class="svgtxt" x="' + sx(x).toFixed(1) + '" y="' + (H - B + 14) + '" text-anchor="middle">' + x + "</text>");
+    }
+    o.push('<text class="svgtxt" x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end">' + esc(cfg.xLabel) + "</text>");
+    o.push('<text class="svgtxt" x="' + L + '" y="' + (T - 2) + '">' + esc(cfg.yLabel) + "</text>");
+    (cfg.refs || []).forEach(function (ref) {
+      o.push('<line class="svgref" x1="' + L + '" x2="' + (W - R) + '" y1="' + sy(ref.y).toFixed(1) + '" y2="' + sy(ref.y).toFixed(1) + '"/>');
+      o.push('<text class="svgtxt" x="' + (W - R) + '" y="' + (sy(ref.y) - 4).toFixed(1) + '" text-anchor="end" style="fill:var(--over)">' + esc(ref.label) + "</text>");
+    });
+    cfg.series.forEach(function (s) {
+      if (!s.pts.length) return;
+      var pts = s.pts.map(function (p) { return sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1); }).join(" ");
+      o.push('<polyline class="svgline" points="' + pts + '" style="stroke:' + s.color + '"' + (s.dash ? ' stroke-dasharray="5 4"' : "") + "/>");
+      s.pts.forEach(function (p) {
+        o.push('<circle class="svgpt" cx="' + sx(p[0]).toFixed(1) + '" cy="' + sy(p[1]).toFixed(1) + '" r="3" style="fill:' + s.color + '"/>');
+      });
+    });
+    o.push("</svg>");
+    return o.join("");
+  }
+  function tick(v) { return v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(0) : v.toFixed(1); }
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(v)));
+    return Math.ceil(v / p) * p;
+  }
+  function legend(items) {
+    return '<div class="legend">' + items.map(function (it) {
+      return '<span><i style="border-color:' + it.color + (it.dash ? ";border-top-style:dashed" : "") + '"></i>' + esc(it.name) + "</span>";
+    }).join("") + "</div>";
+  }
+  function figure(title, svg, items, note) {
+    return "<figure><figcaption>" + esc(title) + "</figcaption>" + svg + legend(items || []) +
+      (note ? '<p class="note">' + esc(note) + "</p>" : "") + "</figure>";
+  }
+
+  function barChart(rows, unit) {
+    var W = 420, rowH = 20, L = 150, R = 44, H = rows.length * rowH + 8;
+    var max = niceMax(Math.max.apply(null, rows.map(function (r) { return r[1]; })));
+    var o = ['<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="vCPU-seconds per step type">'];
+    rows.forEach(function (r, i) {
+      var y = 4 + i * rowH, w = (r[1] / max) * (W - L - R);
+      o.push('<text class="svgtxt" x="' + (L - 8) + '" y="' + (y + 14) + '" text-anchor="end">' + esc(r[0]) + "</text>");
+      o.push('<rect x="' + L + '" y="' + (y + 3) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 8) + '" rx="3" style="fill:var(--c1)"/>');
+      o.push('<text class="svgtxt" x="' + (L + w + 6).toFixed(1) + '" y="' + (y + 14) + '">' + r[1].toFixed(2) + "</text>");
+    });
+    o.push("</svg>");
+    return o.join("");
+  }
+
+  // Standard install (8 to 32 vCPU): page time and errors per analyst level, one line per box size.
+  function standardSection() {
+    var D = buildC(state.coeff).data;
+    var lv = D.UI_STANDARD_LEVELS || {};
+    var sizes = Object.keys(lv).map(Number).sort(function (a, b) { return a - b; }).map(String);
+    if (!sizes.length) return "";
+    function series(idx, scale) {
+      return sizes.map(function (v) {
+        var users = Object.keys(lv[v]).map(Number).sort(function (a, b) { return a - b; });
+        return { color: SIZE_COLOR[v] || "var(--muted)", pts: users.map(function (u) { return [u, lv[v][String(u)][idx] * scale]; }) };
+      });
+    }
+    var items = sizes.map(function (v) { return { name: v + " vCPU", color: SIZE_COLOR[v] || "var(--muted)" }; });
+    function maxOf(ser) {
+      return niceMax(Math.max.apply(null, [1].concat(ser.reduce(function (a, x) { return a.concat(x.pts.map(function (q) { return q[1]; })); }, []))));
+    }
+    var p50 = series(0, 1), p95 = series(1, 1), err = series(2, 100);
+    var chart = function (ser, label) {
+      return lineChart({ title: label, xmax: 80, xstep: 20, xLabel: "analysts signed in", yLabel: "seconds", ymax: maxOf(ser), series: ser });
+    };
+    var steps = D.VCPU_SECONDS_PER_STEP_TYPE || {};
+    var bars = [["Each run (trigger, end)", D.VCPU_SECONDS_PER_RUN_STANDARD]].concat(
+      Object.keys(steps).map(function (k) { return [k.replace(/_/g, " "), steps[k]]; })
+    ).sort(function (a, b) { return a[1] - b[1]; });
+    var h = '<h3>Standard install, 8 to 32 vCPU</h3><div class="charts charts2">';
+    h += '<figure><figcaption>Page time vs analysts <label class="toggle"><input type="checkbox" id="p95-toggle"> show p95</label></figcaption>' +
+      '<div id="pt-p50">' + chart(p50, "Page time p50") + '</div><div id="pt-p95" hidden>' + chart(p95, "Page time p95") + "</div>" +
+      legend(items) + '<p class="note">Median page time (p50); tick the box for the slowest 5% (p95).</p></figure>';
+    h += figure("Errors vs analysts",
+      lineChart({ title: "Errors", xmax: 80, xstep: 20, xLabel: "analysts signed in", yLabel: "error %", ymax: maxOf(err),
+        refs: [{ y: 5, label: "5% limit" }], series: err }),
+      items, "More vCPU does not move the limit: about 40 analysts at every size.");
+    h += '<figure><figcaption>Playbook CPU per step type</figcaption>' + barChart(bars) +
+      '<p class="note">vCPU-seconds per step, mean over 12, 16, 24 and 32 vCPU. A realistic 12-step triage playbook measured 23 to 24 per run.</p></figure>';
+    return h;
+  }
+
+  function wireP95Toggle() {
+    var t = $("#p95-toggle");
+    if (!t) return;
+    t.addEventListener("change", function () {
+      $("#pt-p50").hidden = t.checked;
+      $("#pt-p95").hidden = !t.checked;
+    });
+  }
+
+  function renderBench() {
+    var bench = P.bench || { ramp: [], netem: [] };
+    var sweeps = bench.ramp.filter(function (r) { return r.levels.length >= 3; });
+    var host = $("#bench");
+    if (!bench.ramp.length) {
+      host.innerHTML = '<p class="muted">No benchmark runs were found when this page was generated.</p>';
+      return;
+    }
+    var maxUsers = 0;
+    bench.ramp.forEach(function (r) { r.levels.forEach(function (l) { maxUsers = Math.max(maxUsers, l.users); }); });
+    var xmax = Math.ceil(maxUsers / 10) * 10 || 10;
+
+    // 1. Latency vs users (sweeps only).
+    var lat = [], latItems = [];
+    // The vCPU sweeps of the small profile (4, 6, 8, 12 vCPU), p50 only: one line per box size.
+    sweeps = bench.ramp.filter(function (r) { return /^vcpu\d+/.test(r.label); })
+      .sort(function (a, b) { return parseInt(a.label.slice(4), 10) - parseInt(b.label.slice(4), 10); });
+    sweeps.forEach(function (r) {
+      var v = String(parseInt(r.label.slice(4), 10));
+      lat.push({ color: SIZE_COLOR[v] || "var(--muted)", pts: r.levels.map(function (l) { return [l.users, l.p50_ms / 1000]; }) });
+      latItems.push({ name: v + " vCPU", color: SIZE_COLOR[v] || "var(--muted)" });
+    });
+    var latYmax = niceMax(Math.max.apply(null, [1].concat(sweeps.reduce(function (a, r) {
+      return a.concat(r.levels.map(function (l) { return l.p50_ms / 1000; }));
+    }, []))));
+
+    // 2. Error rate vs users, with the 5% rule.
+    var err = sweeps.map(function (r) {
+      return { color: SIZE_COLOR[String(parseInt(r.label.slice(4), 10))] || "var(--muted)", pts: r.levels.map(function (l) { return [l.users, l.error_rate * 100]; }) };
+    });
+    var errItems = latItems;
+
+    // 4. HA: RTT vs run time, with the linear fit.
+    var pts = [];
+    var steps = 0;
+    bench.netem.forEach(function (n) { steps = n.steps || steps; n.seconds.forEach(function (s) { pts.push([n.rtt_ms, s]); }); });
+    var fit = linFit(pts);
+    var haMax = Math.max.apply(null, [1].concat(pts.map(function (p) { return p[1]; })));
+    var rtMax = Math.max.apply(null, [10].concat(pts.map(function (p) { return p[0]; })));
+    var haXmax = Math.ceil((rtMax + 10) / 10) * 10;
+    var haSvg = lineChart({
+      title: "RTT vs run time",
+      xmax: haXmax, xstep: 10, xLabel: "RTT (ms)", yLabel: "run time (s)", ymax: niceMax(haMax * 1.1),
+      series: [
+        { color: "var(--muted)", dash: true, pts: [[0, fit.a], [haXmax, fit.a + fit.b * haXmax]] },
+        { color: "var(--c1)", pts: pts }
+      ]
+    });
+    var perRun = fit.b * 1000;
+    var haNote = "Fit: run time = " + fit.a.toFixed(2) + " s + " + fit.b.toFixed(3) + " s per RTT-ms, about " +
+      Math.round(perRun) + " sequential round trips per run, " + (steps ? Math.round(perRun / steps) : "?") +
+      " per find_record step (" + steps + " steps).";
+
+    var html = "<h3>Method</h3><ul class=\"method-list\">" +
+      "<li>Analysts pause 15 to 45 s between pages, like people reading.</li>" +
+      "<li>Sign-ins are spread over 90 s, not all at once.</li>" +
+      "<li>Each analyst level is held for 5 minutes.</li>" +
+      "<li>Load comes from Linux load generators in the lab, never from the box itself.</li>" +
+      "<li>A level passes when fewer than 5% of requests fail.</li></ul>";
+    html += standardSection();
+    html += figure("HA: round-trip time between nodes vs playbook run time", haSvg,
+      [{ name: "measured", color: "var(--c1)" }, { name: "linear fit", color: "var(--muted)", dash: true }], haNote);
+    html += "</div>";
+    html += '<details class="section sub"><summary>Small lab profile (6 vCPU) experiments<small>Earlier sweeps and tunable tests on the small profile</small></summary><div class="section-body">';
+    html += '<p class="note">' + bench.ramp.length + " runs, " + dateRange(bench.ramp) + ". Shorter 3-minute holds; the analyst limit for small boxes (15) comes from these.</p>";
+    html += '<div class="charts charts2">';
+    html += figure("Page time vs users",
+      lineChart({ title: "Page latency", xmax: 20, xstep: 5, xLabel: "signed-in users", yLabel: "seconds", ymax: latYmax, series: lat }),
+      latItems, "Median page time (p50), small profile.");
+    html += figure("Errors vs users",
+      lineChart({ title: "Error rate", xmax: 20, xstep: 5, xLabel: "signed-in users", yLabel: "error %", ymax: niceMax(Math.max.apply(null, [6].concat(err.reduce(function (a, s) { return a.concat(s.pts.map(function (p) { return p[1]; })); }, [])))),
+        refs: [{ y: 5, label: "5% limit" }], series: err }),
+      errItems);
+    html += "</div>";
+    html += "<h3>Tunables at 15 users</h3>" + tunableTable(bench.ramp);
+    html += '<div class="docs-cite">Docs, not plotted: at about 300 ms RTT the connectors list took about 35 s against about 3 s near the primary; a 103 ms RTT made one <code>select 1</code> take 103 ms against 0.76 ms near.</div>';
+    html += "<h3>All sweep levels</h3>" + sweepTable(bench.ramp.filter(function (r) { return r.levels.length >= 3; }));
+    html += "</div></details>";
+    host.innerHTML = html;
+    wireP95Toggle();
+  }
+
+  function linFit(pts) {
+    var n = pts.length;
+    if (n < 2) return { a: 0, b: 0 };
+    var sx = 0, sy = 0, sxx = 0, sxy = 0;
+    pts.forEach(function (p) { sx += p[0]; sy += p[1]; sxx += p[0] * p[0]; sxy += p[0] * p[1]; });
+    var b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    return { a: (sy - b * sx) / n, b: b };
+  }
+
+  function dateRange(ramp) {
+    var ds = ramp.map(function (r) { return r.date; }).filter(Boolean).sort();
+    if (!ds.length) return "not recorded";
+    return ds[0] === ds[ds.length - 1] ? ds[0] : ds[0] + " to " + ds[ds.length - 1];
+  }
+
+  function tunableTable(ramp) {
+    var runs = ramp.filter(function (r) { return r.levels.some(function (l) { return l.users === 15; }); });
+    if (!runs.length) return '<p class="muted">No 15-user level was recorded.</p>';
+    var control = runs.filter(function (r) { return r.label === "b15-rep"; })[0] || runs[0];
+    var cl = control.levels.filter(function (l) { return l.users === 15; })[0];
+    function verdict(lv) {
+      // Baseline p50 ranged 3.3 to 4.0 s run to run, so only a 20% move counts.
+      if (lv.error_rate > 0.05 || lv.p50_ms > cl.p50_ms * 1.2) return '<span class="txt-over">worse</span>';
+      if (lv.p50_ms < cl.p50_ms * 0.8 && lv.error_rate <= cl.error_rate + 0.01) return '<span class="txt-ok">better</span>';
+      return '<span class="muted">no effect</span>';
+    }
+    var rows = runs.map(function (r) {
+      var lv = r.levels.filter(function (l) { return l.users === 15; })[0];
+      var keys = Object.keys(Object.assign({}, control.settings, r.settings));
+      var diffs = keys.filter(function (k) { return String(control.settings[k]) !== String(r.settings[k]); })
+        .map(function (k) { return esc(k) + " " + esc(String(control.settings[k])) + ' → <mark>' + esc(String(r.settings[k])) + "</mark>"; });
+      var what = r === control ? "control" : diffs.length ? diffs.join("; ") : "no change";
+      return "<tr><td>" + what + '</td><td class="num">' + (lv.p50_ms / 1000).toFixed(1) +
+        '</td><td class="num">' + (lv.error_rate * 100).toFixed(1) + "%</td><td>" + (r === control ? "" : verdict(lv)) + "</td></tr>";
+    }).join("");
+    return '<div class="table-wrap"><table><thead><tr><th>Change from the control</th><th class="num">p50</th><th class="num">Errors</th><th>Verdict</th></tr></thead><tbody>' +
+      rows + "</tbody></table></div>";
+  }
+
+  function sweepTable(sweeps) {
+    if (!sweeps.length) return '<p class="muted">No sweep with three or more levels.</p>';
+    var rows = [];
+    sweeps.forEach(function (r) {
+      r.levels.forEach(function (l) {
+        rows.push("<tr><td class=\"mono\">" + esc(r.label) + '</td><td class="num">' + l.users + '</td><td class="num">' + l.requests +
+          '</td><td class="num">' + (l.error_rate * 100).toFixed(1) + '%</td><td class="num">' + l.failed_sign_ins +
+          '</td><td class="num">' + (l.p50_ms / 1000).toFixed(1) + '</td><td class="num">' + (l.p95_ms / 1000).toFixed(1) +
+          '</td><td class="num">' + (l.cpu_peak != null ? l.cpu_peak.toFixed(0) + "%" : "n/a") + "</td></tr>");
+      });
+    });
+    return '<div class="table-wrap"><table><thead><tr><th>Run</th><th class="num">Users</th><th class="num">Requests</th><th class="num">Errors</th><th class="num">Failed sign-ins</th><th class="num">p50 s</th><th class="num">p95 s</th><th class="num">CPU peak</th></tr></thead><tbody>' +
+      rows.join("") + "</tbody></table></div>";
+  }
+
+  function renderSources() {
+    var g = function (k) { return BY[k].default; };
+    var host = $("#sources");
+    host.innerHTML =
+      '<ul class="note" style="padding-left:18px">' +
+      '<li><strong>FortiSOAR 8.0.1 deployment guide</strong>, "Recommended Resource Requirements" and the disk table: <span id="guide-link"></span>. ' +
+      "Guide minimum " + g("data.GUIDE_MIN_VCPU") + " vCPU, " + g("data.GUIDE_MIN_RAM_GB") + " GB RAM, " + g("data.GUIDE_MIN_DISK_GB") +
+      " GB disk; recommended " + g("data.GUIDE_REC_VCPU") + " vCPU, " + g("data.GUIDE_REC_RAM_GB") + " GB RAM, " + g("data.GUIDE_REC_DISK_GB") +
+      " GB disk (SSD preferred). The disk table lists Elasticsearch at 150 GB and pgsql at 1000 GB.</li>" +
+      "<li><strong>HA findings</strong>: the setup reference's latency figures, cited in the Benchmarks section. The measured RTT sweep on the bench is the basis of the HA model.</li>" +
+      "<li><strong>FortiSOAR alert size</strong>: a sample of 23,000 FortiSIEM alerts from a production SOC tenant averaged about 25 KB each as API records; the model stores 0.1 MB per alert (times 4 for indexes, history and search copies).</li>" +
+      "<li><strong>Bench data</strong>: the run labels, dates and numbers in the Benchmarks section (sanitised; no addresses or accounts).</li>" +
+      "</ul>";
+    var link = el("a", {}, "");
+    link.setAttribute("href", P.guide_url);
+    link.textContent = P.guide_url;
+    var slot = $("#guide-link");
+    if (slot) slot.parentNode.replaceChild(link, slot);
+  }
+
+  // --- export, import, copy -------------------------------------------------------------------
+  function exportJson() {
+    var doc = {
+      format: "pyfsr-tune-scenario",
+      version: 1,
+      inputs: state.inputs,
+      coefficients: state.coeff,
+      view: state.view,
+      use: state.use,
+      tier: state.tier,
+      snap: state.prodSnap,
+      tbl: state.tierBeforeLab,
+      rec: pageRec()
+    };
+    var blob = new Blob([JSON.stringify(doc, null, 2) + "\n"], { type: "application/json" });
+    var a = el("a", { href: URL.createObjectURL(blob), download: "fortisoar-sizing-scenario.json" });
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    notice("Scenario exported.");
+  }
+
+  function importJson(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var doc = JSON.parse(String(reader.result));
+        if (doc.format !== "pyfsr-tune-scenario" || doc.version !== 1) throw new Error("not a sizing scenario (version 1)");
+        state.inputs = mergeInputs(doc.inputs);
+        state.coeff = filterCoeff(doc.coefficients);
+        state.view = validView(doc.view);
+        state.use = doc.use === "lab" ? "lab" : "prod";
+        state.tier = validTier(doc.tier);
+        state.prodSnap = doc.snap ? pickWorkload(mergeInputs(doc.snap)) : null;
+        state.tierBeforeLab = validTier(doc.tbl);
+        notice("Scenario imported.");
+        changed();
+      } catch (e) {
+        notice("Import failed: " + e.message, true);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function copyLink() {
+    var url = location.href;
+    var done = function () { notice("Link copied."); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url, done); });
+    } else {
+      fallbackCopy(url, done);
+    }
+  }
+  function fallbackCopy(text, done) {
+    var t = el("textarea", { readonly: "readonly" });
+    t.value = text;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand("copy"); done(); } catch (e) { notice("Copy failed: select the address bar instead.", true); }
+    t.remove();
+  }
+
+  // --- boot -------------------------------------------------------------------------------------
+  function init() {
+    loadHash();
+    buildSections();
+    buildAssumptions();
+    renderPresetButtons();
+    renderSources();
+    renderBench();
+    $("#btn-copy").addEventListener("click", copyLink);
+    $("#btn-export").addEventListener("click", exportJson);
+    $("#btn-import").addEventListener("click", function () { $("#file-import").click(); });
+    $("#file-import").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importJson(f);
+      e.target.value = "";
+    });
+    $("#btn-reset").addEventListener("click", function () {
+      state.inputs = clone(DEFAULTS);
+      state.coeff = {};
+      state.view = { mode: "auto" };
+      state.tier = "custom";
+      state.prodSnap = null;
+      state.use = "prod";
+      notice("Inputs and assumptions reset to the defaults.");
+      changed();
+    });
+    $("#btn-reset-assump").addEventListener("click", function () {
+      state.coeff = {};
+      notice("Assumptions reset to the defaults.");
+      changed();
+    });
+    $("#btn-back").addEventListener("click", function () {
+      state.view = { mode: "auto" };
+      changed();
+    });
+    $("#btn-pin").addEventListener("click", pinCurrent);
+    window.addEventListener("hashchange", function () {
+      if (location.hash === lastHash) return;
+      loadHash();
+      changed();
+    });
+    changed();
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
