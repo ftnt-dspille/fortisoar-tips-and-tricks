@@ -1,0 +1,7 @@
+{{- /* Print-all page: a page's relative src/href resolve against that page's own URL, as the browser does on the page itself. Context: the page. Returns its content with those links made site-absolute. */ -}}
+{{- $u := .RelPermalink -}}
+{{- $base := cond (strings.HasSuffix $u "/") $u (printf "%s/" (path.Dir $u)) -}}
+{{- $c := string .Content -}}
+{{- $c = replaceRE `(<(?:img|video|source|a)\b[^>]*?\s(?:src|href)=")([^"/#:][^":]*)"` (printf `${1}%s${2}"` $base) $c -}}
+{{- $c = replace $c " loading=\"lazy\"" "" -}}
+{{- return $c -}}
