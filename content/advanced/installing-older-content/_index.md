@@ -38,8 +38,10 @@ Run the following command to search for a specific connector:
 
 ```bash
 yum list --showduplicates cyops-connector* | grep <partial-connector-name>
-````
+```
+
 ![img_1.png](img_1.png)
+
 ---
 
 ### Step 2 – Determine the Correct Package Name
