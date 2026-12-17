@@ -140,6 +140,8 @@ from [section 2.1](#21-register-two-entra-apps-and-keep-them-separate).
 
 Run **Health Check** and expect **Available**.
 
+![The connector's configuration with the Health Check badge answering Available](setup-health-available.png?height=600px)
+
 Older builds of the connector hard-coded the `botframework.com` token endpoint, which rejects single-tenant bot apps
 with `AADSTS700016`. Check that your connector version reads the tenant from its configuration before you rely on it.
 
@@ -177,6 +179,8 @@ never wired. Put the Microsoft Teams picklist value's IRI in the step.
 
 Two directions, two movers. FortiSOAR pauses a run at the prompt. Something must carry the card out to Teams, and
 something must carry the click back.
+
+![The card-delivery path: the outbound chain from the paused prompt through the sender to the Teams card, and the inbound chain from the card click through the Azure Function and queue to the resume call](setup-delivery-path.png?height=400px)
 
 ### 4.1 Outbound: prompt to card
 
