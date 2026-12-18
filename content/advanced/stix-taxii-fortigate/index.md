@@ -36,7 +36,7 @@ conditions its collection serves records by:
 A FortiGate pulls a block list through an external connector. Its page is **Security Fabric** > **External
 Connectors**, under **External Feeds**.
 
-![The External Feeds section of the External Connectors page: the feeds this gate pulls from FortiSOAR and FortiSOC, with their statuses and entry counts](fortigate-external-feeds.png?height=600px)
+![The External Feeds section of the External Connectors page: the feeds this gate pulls, each with its status](fortigate-external-feeds.png?height=600px)
 
 Double-click a connector to open its edit panel: the URL it polls, how it
 authenticates (HTTP basic authentication, with the username `X-API-KEY-<key-name>` and the API key as the password)
@@ -98,7 +98,7 @@ stix://<fortisoar-host>/api/taxii/1/collections/<collection-id>/objects?stix=2.1
 Use the FortiSOAR host name in place of `<fortisoar-host>`, and the collection ID from the Available Datasets table.
 Set the username and password to the key login above and a refresh rate of one minute.
 
-![The new feed in the External Feeds list: status Up, one entry pulled from the dataset](fortigate-feed-up.png?height=600px)
+![The new feed in the External Feeds list: status Up](fortigate-feed-up.png?height=600px)
 
 Within one refresh interval the feed shows **Up**, and its entries contain the indicator:
 
