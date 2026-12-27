@@ -16,6 +16,7 @@ from urllib.parse import unquote, urlsplit
 ATTR = re.compile(r'''(?:\s|^)(?:src|href|poster|data-src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))''', re.I)
 SRCSET = re.compile(r'''(?:\s|^)srcset\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))''', re.I)
 CSSURL = re.compile(r'''url\(\s*['"]?([^'")]+)['"]?\s*\)''', re.I)
+SCRIPT = re.compile(r'(<script\b[^>]*>).*?</script>', re.I | re.S)
 CODE = re.compile(r'<(pre|code)\b.*?</\1>', re.I | re.S)
 SKIP = ('http:', 'https:', 'mailto:', 'tel:', 'data:', 'javascript:', '#', '//', '{{', 'about:', 'blob:')
 
@@ -40,6 +41,7 @@ def main():
                 continue
             page = os.path.join(d, f)
             html = open(page, encoding='utf-8', errors='replace').read()
+            html = SCRIPT.sub(r'\1', html)   # code inside a script (href: blob) is not a link; its src= is
             html = CODE.sub('', html)   # sample code (an href= in a highlighted snippet) is not a link
             for raw in set(links(html)):
                 link = raw.strip()

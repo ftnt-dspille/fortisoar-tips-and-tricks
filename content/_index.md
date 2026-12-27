@@ -8,3 +8,5 @@ description: "Random SOAR Tips and tricks ranging from beginner to expert diffic
 ### Contents
 
 {{% children %}}
+
+Looking for complete use cases, such as Microsoft Teams approvals, AWS IAM or threat feeds? They are in [FortiSOAR Use Cases](https://ftnt-dspille.github.io/fortisoar-use-cases/).
