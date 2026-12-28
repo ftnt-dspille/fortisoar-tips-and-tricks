@@ -38,7 +38,8 @@ ticked, FortiSOAR rejects any assertion it cannot decrypt.
 ## 3. The key pair FortiSOAR decrypts with
 
 The **Service Provider** section holds FortiSOAR's SP certificate and public key. The certificate and key text is
-masked in these pictures. **Set Private Key** replaces the key pair. **Service Provider Metadata** > **Download**
+masked in these pictures; the URL fields (Entity ID, ACS URL, the two logout URLs) are shown under the placeholder
+host `fortisoar.example.com`, which you replace with your own box's host. **Set Private Key** replaces the key pair. **Service Provider Metadata** > **Download**
 gives the IdP the matching certificate. This is the certificate the IdP must encrypt to.
 
 ![The Service Provider section with the X509 certificate, public key, Set Private Key and metadata Download](saml-service-provider.png?height=600px)
